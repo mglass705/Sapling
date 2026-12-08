@@ -23,6 +23,9 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 - [planned] Resume builder for students who don't have one yet.
 - [planned] Training modules depending on where you're at.
 - [idea] Email connection (Gmail works more easily than school Outlook accounts).
+- [planned] Contacts table sorted by industry, then firm, then role.
+- [planned] Network map: a visual web of who you know and who they're connected to. LinkedIn doesn't let outside sites read your connections, but you can download your connections as a file from LinkedIn and load it into Sapling.
+- [planned] Skill building paced to the student: suggestions like the SIE exam or a Wall Street Prep course based on interests and free time. Steady growth, not too fast.
 
 ## Who made what
 **I decided:**

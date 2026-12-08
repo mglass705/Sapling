@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<!--
+  Author: Matthew Glass
+  GU username: mglass2
+  Course: BMIS 235 Final Project
+  Page: Sapling lobby (profile setup and dashboard)
+  Built by Claude Code (AI) at Matthew's direction.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="author" content="Matthew Glass">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lobby | Sapling</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="js/store.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="img/logo.svg" alt="">Sapling</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="app.html" aria-current="page">Lobby</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <section id="setup" hidden>
+      <p class="kicker">Step 1 of 1</p>
+      <h1>Build your profile</h1>
+      <p class="muted">Tell Sapling who you are and where you're at. Everything stays in this browser.</p>
+
+      <form id="profile-form" class="panel form" novalidate>
+        <div class="grid-2">
+          <label>Your name<input name="name" required autocomplete="name"></label>
+          <label>School<input name="school" placeholder="Gonzaga University"></label>
+          <label>Graduation year
+            <select name="gradYear">
+              <option>2026</option><option>2027</option><option>2028</option>
+              <option selected>2029</option><option>2030</option><option>2031</option>
+            </select>
+          </label>
+          <label>Major or concentration<input name="major" placeholder="Finance"></label>
+          <label>Hometown<input name="hometown" placeholder="Bellevue, WA"></label>
+          <label>Networking calls so far<input name="calls" type="number" min="0" value="0"></label>
+        </div>
+
+        <fieldset>
+          <legend>Career paths you're interested in</legend>
+          <div class="chips" id="paths"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Where are you in the process?</legend>
+          <div class="stack" id="stages"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Do you have a resume?</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="resume" value="yes" checked>Yes, it's solid</label>
+            <label class="chip"><input type="radio" name="resume" value="needs-work">Yes, but it needs work</label>
+            <label class="chip"><input type="radio" name="resume" value="no">Not yet</label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Resources you get through your school</legend>
+          <div class="chips" id="resources"></div>
+          <label class="mt">Anything else?<input name="otherResources" placeholder="Career center, alumni database, club mentors..."></label>
+        </fieldset>
+
+        <p class="error" id="form-error" role="alert" hidden></p>
+        <button class="btn" type="submit">Save and open my lobby</button>
+      </form>
+    </section>
+
+    <section id="lobby" hidden>
+      <div class="lobby-head">
+        <div>
+          <p class="kicker">Your lobby</p>
+          <h1 id="hello"></h1>
+          <p class="muted" id="summary"></p>
+        </div>
+        <button class="btn ghost" id="edit-profile" type="button">Edit profile</button>
+      </div>
+
+      <div class="grid-2">
+        <section class="panel">
+          <h2>Your next steps</h2>
+          <ol class="steps" id="next-steps"></ol>
+        </section>
+        <section class="panel">
+          <h2>Where you're at</h2>
+          <dl class="facts" id="status"></dl>
+        </section>
+      </div>
+
+      <section class="panel">
+        <h2>Your resources</h2>
+        <ul class="resource-list" id="resource-list"></ul>
+      </section>
+
+      <section>
+        <h2>Your Sapling</h2>
+        <div class="tiles">
+          <div class="tile"><h3>Contacts</h3><p>People you've met, call notes, and follow-ups.</p><span class="badge">Coming next</span></div>
+          <div class="tile"><h3>Applications</h3><p>Where you applied, status, and deadlines.</p><span class="badge">Coming next</span></div>
+          <div class="tile"><h3>Library</h3><p>Your resume, cover letters, and PDFs in one place.</p><span class="badge">Coming next</span></div>
+          <div class="tile"><h3>Interview prep</h3><p>Firm research, sector news, and likely questions.</p><span class="badge">Coming next</span></div>
+        </div>
+      </section>
+
+      <section class="panel backup">
+        <h2>Keep your data safe</h2>
+        <p class="muted">Your Sapling lives in this browser. Download a backup now and then so you never lose it, and load it on any device.</p>
+        <div class="row">
+          <button class="btn ghost" id="export" type="button">Download backup</button>
+          <label class="btn ghost file-btn">Load a backup<input type="file" id="import" accept="application/json,.json"></label>
+        </div>
+        <p class="error" id="import-error" role="alert" hidden></p>
+      </section>
+    </section>
+
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">Built by Matthew Glass · BMIS 235 Final Project</div>
+  </footer>
+</body>
+</html>

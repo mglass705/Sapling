@@ -11,7 +11,18 @@ Claude Code connected to this GitHub repo, deployed through Cloudflare Workers (
 ## Ideas log
 Matthew's ideas, captured as he talks them through. Claude builds from this list.
 
-- (empty so far)
+**From the first voice session (Dec 8):**
+- [built] Profile first: who you are (school, grad year, major, hometown) and where you're at in recruiting.
+- [built] Needs assessment: Sapling looks at your stage, calls so far, and resume, and gives next steps.
+- [built] School resources: list what your school gives you (FactSet, WSJ, NYT, IBISWorld, etc.) and how to use each.
+- [built] Lobby dashboard that keeps everything orderly in one place.
+- [built] Backup file so your Sapling never gets lost, even if a chat or device "forgets."
+- [planned] Library: resume, cover letters, application PDFs, all in one place.
+- [planned] Applications with deadlines and reminders ("this is due now," "your interview is coming up").
+- [planned] Interview prep: firm and sector news, and likely questions from places like Wall Street Oasis.
+- [planned] Resume builder for students who don't have one yet.
+- [planned] Training modules depending on where you're at.
+- [idea] Email connection (Gmail works more easily than school Outlook accounts).
 
 ## Who made what
 **I decided:**

@@ -26,6 +26,10 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 - [planned] Contacts table sorted by industry, then firm, then role.
 - [planned] Network map: a visual web of who you know and who they're connected to. LinkedIn doesn't let outside sites read your connections, but you can download your connections as a file from LinkedIn and load it into Sapling.
 - [planned] Skill building paced to the student: suggestions like the SIE exam or a Wall Street Prep course based on interests and free time. Steady growth, not too fast.
+- [planned] "Tell me about yourself" versions tailored to who you're talking to: the industry, firm, location, and path (IB, PE, wealth management, etc.).
+- [planned] Connection tie-ins for calls and interviews: remind you who you already know at that firm and what you talked about, so you can mention them and show you did your homework.
+- [idea] Paste a firm's website link and Sapling pulls the key facts, then asks how you want to use them.
+- [principle] Sapling is only as good as what it can read from your files, links, and accounts, and it has to do that securely. Data stays in your own browser by default; any account connection must use a real sign-in, never a stored password.
 
 ## Who made what
 **I decided:**

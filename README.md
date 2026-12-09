@@ -20,16 +20,17 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 - [built] My work library: case competitions, stock pitches, sector reports, interview cases (like the D.A. Davidson PepsiCo case), club roles, and sources you use, with files stored in your browser and a talking outline for each.
 - [built] "What do you read?" answer built from your sources list.
 - [planned] AI reads your files (pitches, case studies) and drafts talking points.
-- [planned] Applications with deadlines and reminders ("this is due now," "your interview is coming up").
-- [planned] Interview prep: firm and sector news, and likely questions from places like Wall Street Oasis.
+- [built] Applications tracker: status, deadlines with countdowns, next steps, and reminders in the lobby when something is due within a week.
+- [built] Interview prep links for each application: recent news, WSJ, Wall Street Oasis and Glassdoor interview questions, and LinkedIn alumni search.
+- [planned] AI pulls the news and questions in for you instead of linking out.
 - [planned] Resume builder for students who don't have one yet.
 - [planned] Training modules depending on where you're at.
 - [idea] Email connection (Gmail works more easily than school Outlook accounts).
 - [built] Contacts table sorted by industry, then firm, then role, with call notes, status, next steps, follow-up dates, and spreadsheet or LinkedIn import.
-- [planned] Network map: a visual web of who you know and who they're connected to. LinkedIn doesn't let outside sites read your connections, but you can download your connections as a file from LinkedIn and load it into Sapling.
+- [built] Network map: a visual web of who you know, who introduced whom, and which firms they're at, with warm paths into firms. LinkedIn doesn't let outside sites read your connections, but you can download your connections as a file from LinkedIn and load it into Sapling.
 - [planned] Skill building paced to the student: suggestions like the SIE exam or a Wall Street Prep course based on interests and free time. Steady growth, not too fast.
 - [planned] "Tell me about yourself" versions tailored to who you're talking to: the industry, firm, location, and path (IB, PE, wealth management, etc.).
-- [planned] Connection tie-ins for calls and interviews: remind you who you already know at that firm and what you talked about, so you can mention them and show you did your homework.
+- [built] Connection tie-ins: each application shows who you already know at that firm and what you talked about, so you can mention them and show you did your homework.
 - [idea] Paste a firm's website link and Sapling pulls the key facts, then asks how you want to use them.
 - [principle] Sapling is only as good as what it can read from your files, links, and accounts, and it has to do that securely. Data stays in your own browser by default; any account connection must use a real sign-in, never a stored password.
 

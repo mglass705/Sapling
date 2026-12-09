@@ -133,3 +133,38 @@ a.tile:hover { border-color: var(--accent); }
 .link-btn { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; }
 .danger-text { color: #b42318; font-size: 14px; }
 .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+
+.app-card { margin: 0; }
+.app-card h3 { margin: 10px 0 2px; font-size: 19px; }
+.app-card p { margin: 6px 0; }
+section > h2 .count { vertical-align: middle; }
+section > h2 { margin-top: 8px; }
+.tie-in { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+.tie-in ul { margin: 4px 0; padding-left: 18px; }
+.net-filters { grid-template-columns: 1fr 1fr 2fr; align-items: end; }
+.net-filters .check { display: flex; align-items: center; gap: 8px; font-weight: 600; min-height: 44px; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 14px; color: var(--muted); align-items: center; min-height: 44px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.dot.you { background: #17231c; } .dot.ongoing { background: #2e7d4f; } .dot.talked { background: #7cc79a; } .dot.reach { background: #c9d0d6; }
+.sq { width: 11px; height: 11px; border-radius: 3px; background: #fff; border: 2px solid #8a6a4b; display: inline-block; }
+.net-layout { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+.net-canvas { padding: 8px; margin: 0; }
+#map { width: 100%; height: 620px; display: block; }
+.edge { stroke: #c4cec7; stroke-width: 1.2; }
+.edge.intro { stroke: #2e7d4f; stroke-width: 2; }
+.node { cursor: pointer; }
+.node circle { fill: #7cc79a; stroke: #fff; stroke-width: 2; }
+.node.ongoing circle { fill: #2e7d4f; }
+.node.reached-out circle { fill: #e2b84a; }
+.node.to-reach circle { fill: #c9d0d6; }
+.node.you circle { fill: #17231c; }
+.node.firm rect { fill: #fff; stroke: #8a6a4b; stroke-width: 2; }
+.node text { font-size: 12px; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.node.firm text { fill: #6b5139; font-weight: 700; }
+.node.sel circle, .node.sel rect, .node:focus-visible circle { stroke: #17231c; stroke-width: 3; }
+.node:focus { outline: none; }
+.net-side { margin: 0; position: sticky; top: 16px; }
+.net-side h3 { font-size: 16px; margin: 14px 0 4px; }
+.chain { font-weight: 600; color: var(--accent-dark); }
+@media (max-width: 860px) { .net-layout, .net-filters { grid-template-columns: 1fr; } #map { height: 460px; } }

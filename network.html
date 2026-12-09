@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<!--
+  Author: Matthew Glass
+  GU username: mglass2
+  Course: BMIS 235 Final Project
+  Page: Sapling network map (who you know, who introduced whom, and firms)
+  Built by Claude Code (AI) at Matthew's direction.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="author" content="Matthew Glass">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Network map | Sapling</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="js/store.js" defer></script>
+  <script src="js/network.js" defer></script>
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="img/logo.svg" alt="">Sapling</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="app.html">Lobby</a>
+        <a href="contacts.html">Contacts</a>
+        <a href="network.html" aria-current="page">Network map</a>
+        <a href="applications.html">Applications</a>
+        <a href="work.html">My work</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="lobby-head">
+      <div>
+        <p class="kicker">Your canopy</p>
+        <h1>Network map</h1>
+        <p class="muted">Lines show who introduced you to whom, and which firms people work at. Click anyone to see how you're connected.</p>
+      </div>
+    </div>
+
+    <div class="panel filters net-filters">
+      <label>Industry<select id="f-industry"></select></label>
+      <label class="check"><input type="checkbox" id="show-reach"> Show people to reach out to</label>
+      <div class="legend" aria-label="Legend">
+        <span><i class="dot you"></i>You</span>
+        <span><i class="dot ongoing"></i>Ongoing</span>
+        <span><i class="dot talked"></i>Talked</span>
+        <span><i class="dot reach"></i>To reach out</span>
+        <span><i class="sq"></i>Firm</span>
+      </div>
+    </div>
+
+    <div class="net-layout">
+      <div class="panel net-canvas"><svg id="map" role="img" aria-label="Map of your network"></svg></div>
+      <aside class="panel net-side" id="side" aria-live="polite">
+        <h2>Click a person</h2>
+        <p class="muted">You'll see how you met them, the chain of introductions back to you, and who else you know at their firm.</p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">Built by Matthew Glass · BMIS 235 Final Project</div>
+  </footer>
+</body>
+</html>

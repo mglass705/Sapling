@@ -1,0 +1,153 @@
+/*
+  applications.js: the applications tracker. Shows each application's status,
+  deadline countdown, the people you already know at that firm, and prep links.
+  Author: Matthew Glass (mglass2). Written by Claude Code (AI) at Matthew's direction.
+*/
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = Sapling.esc;
+  let data = Sapling.load();
+  let editingId = null;
+
+  const GROUPS = [
+    ['Getting ready', ['Researching', 'Deciding whether to apply']],
+    ['In progress', ['Applied', 'Interviewing', 'Final round done']],
+    ['Outcomes', ['Offer', 'Accepted', 'Not selected', 'Declined']]
+  ];
+  const STATUSES = GROUPS.flatMap((g) => g[1]);
+  const uid = () => 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const today = () => new Date().toISOString().slice(0, 10);
+  const notice = (msg) => { $('notice').textContent = msg; $('notice').hidden = false; };
+
+  function daysUntil(d) {
+    const [y, m, day] = d.split('-').map(Number);
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    return Math.round((new Date(y, m - 1, day) - t) / 86400000);
+  }
+  function fmtDate(d) {
+    if (!d) return '';
+    const [y, m, day] = d.split('-').map(Number);
+    return new Date(y, m - 1, day).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function when(d, label) {
+    if (!d) return '';
+    const n = daysUntil(d);
+    const rel = n < 0 ? `${-n} day${n === -1 ? '' : 's'} ago` : n === 0 ? 'today' : `in ${n} day${n === 1 ? '' : 's'}`;
+    const cls = n >= 0 && n <= 7 ? 'due' : 'muted';
+    return `<p class="small"><strong>${esc(label)}:</strong> ${esc(fmtDate(d))} <span class="${cls}">(${rel})</span></p>`;
+  }
+
+  const firmKey = (s) => String(s || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9 ]/g, ' ')
+    .replace(/\b(private wealth|wealth advisors|investment advisors|capital|partners|group|llc|inc|co)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  function peopleAt(firm) {
+    const k = firmKey(firm);
+    if (!k) return [];
+    return data.contacts.filter((c) => {
+      const ck = firmKey(c.firm);
+      return ck && (ck.includes(k) || k.includes(ck)) && c.status !== 'to-reach';
+    });
+  }
+
+  function prepLinks(a) {
+    const q = encodeURIComponent;
+    const f = a.firm;
+    return [
+      ['Recent news', `https://news.google.com/search?q=${q('"' + f + '"')}`],
+      ['WSJ search', `https://www.wsj.com/search?query=${q(f)}`],
+      ['Interview questions (Wall Street Oasis)', `https://www.google.com/search?q=${q('site:wallstreetoasis.com ' + f + ' interview questions')}`],
+      ['Interview reviews (Glassdoor)', `https://www.google.com/search?q=${q('site:glassdoor.com ' + f + ' intern interview')}`],
+      ['People on LinkedIn', `https://www.linkedin.com/search/results/people/?keywords=${q(f + ' Gonzaga')}`]
+    ];
+  }
+
+  function card(a) {
+    const people = peopleAt(a.firm);
+    const active = !['Not selected', 'Declined', 'Accepted'].includes(a.status);
+    return `<article class="panel app-card">
+      <div class="work-top"><span class="pill ${a.status === 'Not selected' || a.status === 'Declined' ? 's-to-reach' : a.status === 'Offer' || a.status === 'Accepted' ? 's-ongoing' : 's-talked'}">${esc(a.status)}</span>
+        <button class="btn ghost small" type="button" data-edit="${esc(a.id)}" aria-label="Edit ${esc(a.firm)}">Edit</button></div>
+      <h3>${esc(a.firm)}</h3>
+      <p class="muted small">${esc([a.role, a.location].filter(Boolean).join(' · '))}</p>
+      ${active ? when(a.deadline, 'Deadline') : ''}
+      ${a.nextStep ? `<p class="small"><strong>Next:</strong> ${esc(a.nextStep)}</p>` : ''}
+      ${active ? when(a.nextDate, 'Next step date') : ''}
+      ${a.date ? `<p class="small muted">Applied ${esc(fmtDate(a.date))}</p>` : ''}
+      ${a.notes ? `<p class="small">${esc(a.notes)}</p>` : ''}
+      ${people.length ? `<div class="tie-in"><p class="small"><strong>People you know here</strong></p><ul class="small">${people.map((c) =>
+        `<li><strong>${esc(c.name)}</strong>${c.role ? `, ${esc(c.role)}` : ''}${c.notes ? `<br><span class="muted">${esc(c.notes)}</span>` : ''}</li>`).join('')}</ul>
+        <p class="small muted">Mention them by name in your interview or cover letter.</p></div>` : ''}
+      ${active ? `<details class="outline"><summary>Prep for ${esc(a.firm)}</summary><ul class="small">${prepLinks(a).map(([l, u]) =>
+        `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join('')}</ul></details>` : ''}
+      ${a.link ? `<p class="small"><a href="${esc(a.link)}" target="_blank" rel="noopener">Open posting</a></p>` : ''}
+    </article>`;
+  }
+
+  function render() {
+    const apps = data.applications;
+    const active = apps.filter((a) => GROUPS[1][1].includes(a.status)).length;
+    const soon = apps.filter((a) => [a.deadline, a.nextDate].some((d) => d && daysUntil(d) >= 0 && daysUntil(d) <= 7)).length;
+    $('stats').textContent = `${apps.length} application${apps.length === 1 ? '' : 's'} · ${active} in progress · ${soon} with something due this week`;
+    $('firm-list').innerHTML = [...new Set(data.contacts.map((c) => c.firm).filter(Boolean))].sort().map((f) => `<option value="${esc(f)}">`).join('');
+    if (!apps.length) {
+      $('groups').innerHTML = '<div class="panel muted">No applications yet. Add the first one, even if you are still deciding whether to apply.</div>';
+      return;
+    }
+    const known = new Set(STATUSES);
+    const groups = GROUPS.map(([name, sts]) => [name, apps.filter((a) => sts.includes(a.status))]);
+    const other = apps.filter((a) => !known.has(a.status));
+    if (other.length) groups[0][1].push(...other);
+    const sortKey = (a) => [a.nextDate, a.deadline].filter((d) => d && d >= today()).sort()[0] || '9999';
+    $('groups').innerHTML = groups.filter(([, list]) => list.length).map(([name, list]) =>
+      `<section><h2>${esc(name)} <span class="count">${list.length}</span></h2>
+       <div class="work-grid">${list.sort((a, b) => sortKey(a).localeCompare(sortKey(b))).map(card).join('')}</div></section>`).join('');
+  }
+
+  function openForm(a) {
+    const f = $('app-form');
+    f.reset();
+    editingId = a ? a.id : null;
+    $('form-title').textContent = a ? `Edit ${a.firm}` : 'Add an application';
+    $('delete').hidden = !a;
+    $('form-error').hidden = true;
+    if (a) ['firm', 'role', 'location', 'status', 'deadline', 'date', 'nextStep', 'nextDate', 'link', 'notes'].forEach((k) => { f.elements[k].value = a[k] || ''; });
+    else f.elements.status.value = 'Researching';
+    f.hidden = false;
+    f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function init() {
+    $('status-select').innerHTML = STATUSES.map((s) => `<option>${esc(s)}</option>`).join('');
+    render();
+    $('add').addEventListener('click', () => openForm(null));
+    $('cancel').addEventListener('click', () => { $('app-form').hidden = true; });
+    $('app-form').elements.firm.addEventListener('input', () => { $('form-error').hidden = true; });
+    $('app-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = $('app-form');
+      const a = {};
+      ['firm', 'role', 'location', 'status', 'deadline', 'date', 'nextStep', 'nextDate', 'link', 'notes'].forEach((k) => { a[k] = (f.elements[k].value || '').trim(); });
+      if (!a.firm) { $('form-error').textContent = 'Enter the firm first.'; $('form-error').hidden = false; f.elements.firm.focus(); return; }
+      if (editingId) Object.assign(data.applications.find((x) => x.id === editingId), a);
+      else { a.id = uid(); data.applications.push(a); }
+      Sapling.save(data);
+      f.hidden = true;
+      notice(`Saved ${a.firm}.`);
+      render();
+    });
+    $('delete').addEventListener('click', () => {
+      const a = data.applications.find((x) => x.id === editingId);
+      if (!a || !confirm(`Delete the ${a.firm} application? This can't be undone.`)) return;
+      data.applications = data.applications.filter((x) => x.id !== editingId);
+      Sapling.save(data);
+      $('app-form').hidden = true;
+      notice(`Deleted ${a.firm}.`);
+      render();
+    });
+    $('groups').addEventListener('click', (e) => {
+      const ed = e.target.closest('[data-edit]');
+      if (ed) openForm(data.applications.find((x) => x.id === ed.dataset.edit));
+    });
+  }
+
+  init();
+})();

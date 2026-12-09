@@ -76,6 +76,12 @@
     if (due.length) {
       steps.push(`Follow up with ${due.slice(0, 3).map((c) => c.name + (c.firm ? ' (' + c.firm + ')' : '')).join(', ')}${due.length > 3 ? ` and ${due.length - 3} more` : ''}. Their next step is due.`);
     }
+    const inDays = (d) => { const [y, m, dd] = d.split('-').map(Number); const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((new Date(y, m - 1, dd) - t) / 86400000); };
+    data.applications.forEach((a) => {
+      if (['Not selected', 'Declined', 'Accepted'].includes(a.status)) return;
+      if (a.deadline && inDays(a.deadline) >= 0 && inDays(a.deadline) <= 7) steps.push(`${a.firm} application is due in ${inDays(a.deadline)} day${inDays(a.deadline) === 1 ? '' : 's'}.`);
+      if (a.nextDate && inDays(a.nextDate) >= 0 && inDays(a.nextDate) <= 7) steps.push(`${a.firm}: ${a.nextStep || 'next step'} in ${inDays(a.nextDate)} day${inDays(a.nextDate) === 1 ? '' : 's'}. Open Applications for prep links and who you know there.`);
+    });
     const noNext = data.contacts.filter((c) => (c.status === 'talked' || c.status === 'ongoing') && !c.nextStep);
     if (noNext.length) {
       steps.push(`${noNext.length} ${noNext.length === 1 ? 'person you\'ve' : 'people you\'ve'} talked to ${noNext.length === 1 ? 'has' : 'have'} no next step. Add one before reaching out to someone new.`);
@@ -91,7 +97,7 @@
       steps.push(`You've had ${p.calls} calls. Pick your three strongest relationships and plan a specific follow-up for each.`);
     }
 
-    if (p.stage === 'applying') steps.push('Add each application and its deadline so nothing slips. (Applications is coming next.)');
+    if (p.stage === 'applying' && !data.applications.length) steps.push('Add each application and its deadline in Applications so nothing slips.');
     const thin = data.library.filter((i) => i.type !== 'source' && (!i.whatIDid || !i.result));
     if (thin.length) steps.push(`Finish the talking outline for ${thin.length === 1 ? thin[0].title : thin.length + ' items in My work'} so you can speak to ${thin.length === 1 ? 'it' : 'them'} without notes.`);
     if (p.stage === 'interviewing') steps.push('Prep for each interview: research the firm, its recent deals, and the questions it tends to ask.');
@@ -105,7 +111,7 @@
     if (p.resources.includes('Wall Street Journal') && p.calls > 0) {
       steps.push('Before your next call, read one recent article about the person\'s firm or sector so you have something specific to ask.');
     }
-    return steps.slice(0, 6);
+    return steps.slice(0, 7);
   }
 
   function renderLobby() {
@@ -117,6 +123,8 @@
 
     const n = data.contacts.length;
     $('contact-count').textContent = n ? `${n} contact${n === 1 ? '' : 's'}` : 'Add your first';
+    const a = data.applications.length;
+    $('app-count').textContent = a ? `${a} application${a === 1 ? '' : 's'}` : 'Add your first';
     const w = data.library.length;
     $('work-count').textContent = w ? `${w} item${w === 1 ? '' : 's'}` : 'Add your first';
     $('next-steps').innerHTML = nextSteps(p).map((s) => `<li>${esc(s)}</li>`).join('');

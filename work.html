@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!--
+  Author: Matthew Glass
+  GU username: mglass2
+  Course: BMIS 235 Final Project
+  Page: Sapling "My work" library (experience, files, and talking points)
+  Built by Claude Code (AI) at Matthew's direction.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="author" content="Matthew Glass">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My work | Sapling</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="js/store.js" defer></script>
+  <script src="js/work.js" defer></script>
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="img/logo.svg" alt="">Sapling</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="app.html">Lobby</a>
+        <a href="contacts.html">Contacts</a>
+        <a href="work.html" aria-current="page">My work</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="lobby-head">
+      <div>
+        <p class="kicker">Your experience library</p>
+        <h1>My work</h1>
+        <p class="muted">Everything you've done, in one place, with a ready outline for talking about it.</p>
+      </div>
+      <button class="btn" id="add" type="button">Add work</button>
+    </div>
+    <p class="notice" id="notice" role="status" hidden></p>
+
+    <form id="work-form" class="panel form" novalidate hidden>
+      <h2 id="form-title">Add work</h2>
+      <div class="grid-2">
+        <label>Type<select name="type" id="type-select"></select></label>
+        <label><span id="title-label">Title</span><input name="title" required placeholder="Industrials sector report"></label>
+        <label class="hide-source">Club, firm, or class<input name="org" placeholder="GU Investment Club"></label>
+        <label class="hide-source">When<input name="date" placeholder="Fall 2026"></label>
+        <label class="hide-source">Your role<input name="myRole" placeholder="Industrials Sector Leader"></label>
+        <label>Link (optional)<input name="link" type="url" placeholder="https://..."></label>
+      </div>
+      <label class="mt"><span id="did-label">What you did</span><textarea name="whatIDid" rows="3"></textarea></label>
+      <label class="mt hide-source">What came of it<textarea name="result" rows="2" placeholder="Result, feedback, or what you learned"></textarea></label>
+      <label class="mt hide-source">Skills it shows<input name="skills" placeholder="Industry research, valuation, presenting"></label>
+      <label class="mt">Files (PDF, slides, Word, Excel)<input name="files" type="file" multiple accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"></label>
+      <ul class="file-list" id="current-files"></ul>
+      <p class="error" id="form-error" role="alert" hidden></p>
+      <div class="row mt">
+        <button class="btn" type="submit">Save</button>
+        <button class="btn ghost" type="button" id="cancel">Cancel</button>
+        <button class="btn ghost danger" type="button" id="delete" hidden>Delete</button>
+      </div>
+    </form>
+
+    <div class="tabs" id="tabs" role="tablist" aria-label="Filter by type"></div>
+    <section class="panel sources-answer" id="sources-answer" hidden></section>
+    <div id="items" class="work-grid"></div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">Built by Matthew Glass · BMIS 235 Final Project</div>
+  </footer>
+</body>
+</html>

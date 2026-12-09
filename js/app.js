@@ -92,6 +92,8 @@
     }
 
     if (p.stage === 'applying') steps.push('Add each application and its deadline so nothing slips. (Applications is coming next.)');
+    const thin = data.library.filter((i) => i.type !== 'source' && (!i.whatIDid || !i.result));
+    if (thin.length) steps.push(`Finish the talking outline for ${thin.length === 1 ? thin[0].title : thin.length + ' items in My work'} so you can speak to ${thin.length === 1 ? 'it' : 'them'} without notes.`);
     if (p.stage === 'interviewing') steps.push('Prep for each interview: research the firm, its recent deals, and the questions it tends to ask.');
 
     if (p.paths.includes('Investment banking') || p.paths.includes('Private equity or VC')) {
@@ -115,6 +117,8 @@
 
     const n = data.contacts.length;
     $('contact-count').textContent = n ? `${n} contact${n === 1 ? '' : 's'}` : 'Add your first';
+    const w = data.library.length;
+    $('work-count').textContent = w ? `${w} item${w === 1 ? '' : 's'}` : 'Add your first';
     $('next-steps').innerHTML = nextSteps(p).map((s) => `<li>${esc(s)}</li>`).join('');
 
     const stage = STAGES.find((s) => s.id === p.stage);

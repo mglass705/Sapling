@@ -17,7 +17,9 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 - [built] School resources: list what your school gives you (FactSet, WSJ, NYT, IBISWorld, etc.) and how to use each.
 - [built] Lobby dashboard that keeps everything orderly in one place.
 - [built] Backup file so your Sapling never gets lost, even if a chat or device "forgets."
-- [planned] Library: resume, cover letters, application PDFs, all in one place.
+- [built] My work library: case competitions, stock pitches, sector reports, interview cases (like the D.A. Davidson PepsiCo case), club roles, and sources you use, with files stored in your browser and a talking outline for each.
+- [built] "What do you read?" answer built from your sources list.
+- [planned] AI reads your files (pitches, case studies) and drafts talking points.
 - [planned] Applications with deadlines and reminders ("this is due now," "your interview is coming up").
 - [planned] Interview prep: firm and sector news, and likely questions from places like Wall Street Oasis.
 - [planned] Resume builder for students who don't have one yet.

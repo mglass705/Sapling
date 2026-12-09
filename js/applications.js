@@ -39,12 +39,12 @@
 
   const firmKey = (s) => String(s || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9 ]/g, ' ')
     .replace(/\b(private wealth|wealth advisors|investment advisors|capital|partners|group|llc|inc|co)\b/g, ' ').replace(/\s+/g, ' ').trim();
-  function peopleAt(firm) {
+  function peopleAt(firm, reach) {
     const k = firmKey(firm);
     if (!k) return [];
     return data.contacts.filter((c) => {
       const ck = firmKey(c.firm);
-      return ck && (ck.includes(k) || k.includes(ck)) && c.status !== 'to-reach';
+      return ck && (ck.includes(k) || k.includes(ck)) && (reach ? c.status === 'to-reach' : c.status !== 'to-reach');
     });
   }
 
@@ -62,6 +62,7 @@
 
   function card(a) {
     const people = peopleAt(a.firm);
+    const toReach = peopleAt(a.firm, true);
     const active = !['Not selected', 'Declined', 'Accepted'].includes(a.status);
     return `<article class="panel app-card">
       <div class="work-top"><span class="pill ${a.status === 'Not selected' || a.status === 'Declined' ? 's-to-reach' : a.status === 'Offer' || a.status === 'Accepted' ? 's-ongoing' : 's-talked'}">${esc(a.status)}</span>
@@ -76,6 +77,9 @@
       ${people.length ? `<div class="tie-in"><p class="small"><strong>People you know here</strong></p><ul class="small">${people.map((c) =>
         `<li><strong>${esc(c.name)}</strong>${c.role ? `, ${esc(c.role)}` : ''}${c.notes ? `<br><span class="muted">${esc(c.notes)}</span>` : ''}</li>`).join('')}</ul>
         <p class="small muted">Mention them by name in your interview or cover letter.</p></div>` : ''}
+      ${toReach.length ? `<details class="outline"><summary>${toReach.length} on your list to reach out to</summary><ul class="small">${toReach.slice(0, 8).map((c) =>
+        `<li>${c.linkedin ? `<a href="${esc(c.linkedin)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)}${c.role ? `, ${esc(c.role)}` : ''}${c.connection ? ` <span class="muted">(${esc(c.connection)})</span>` : ''}</li>`).join('')}</ul>
+        ${people.length ? '<p class="small muted">Ask the people you already know here to introduce you first.</p>' : ''}</details>` : ''}
       ${active ? `<details class="outline"><summary>Prep for ${esc(a.firm)}</summary><ul class="small">${prepLinks(a).map(([l, u]) =>
         `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join('')}</ul></details>` : ''}
       ${a.link ? `<p class="small"><a href="${esc(a.link)}" target="_blank" rel="noopener">Open posting</a></p>` : ''}

@@ -82,6 +82,7 @@
 
         <p class="error" id="form-error" role="alert" hidden></p>
         <button class="btn" type="submit">Save and open my lobby</button>
+        <p class="file-inline">Just looking? <button type="button" class="link-btn" id="try-sample">Try Sapling with sample data</button> (made-up people, nothing saved to a server).</p>
         <label class="file-inline">Already have a backup? <input type="file" id="import-setup" accept="application/json,.json" aria-label="Load a Sapling backup"></label>
       </form>
     </section>
@@ -93,6 +94,7 @@
             <p class="kicker light">Your lobby</p>
             <h1 id="hello"></h1>
             <p id="summary"></p>
+            <p class="sample-note" id="sample-note" hidden>You're looking at sample data with made-up people. Edit your profile or load your own backup to make it yours.</p>
           </div>
           <button class="btn glass" id="edit-profile" type="button">Edit profile</button>
         </div>

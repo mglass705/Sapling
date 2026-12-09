@@ -219,6 +219,7 @@
     const p = data.profile;
     const first = p.name.split(/\s+/)[0] || p.name;
     $('hello').textContent = `Hi, ${first}`;
+    $('sample-note').hidden = !data.sample;
     const bits = [p.school, p.gradYear ? `Class of ${p.gradYear}` : '', p.major].filter(Boolean);
     $('summary').textContent = bits.join(' · ') + ((p.paths || []).length ? ` · Interested in ${p.paths.join(', ')}` : '');
 
@@ -282,6 +283,7 @@
       }
       err.hidden = true;
       data.profile = p;
+      delete data.sample;
       if (!Sapling.save(data)) {
         err.textContent = "Couldn't save in this browser. Check that cookies and site data are allowed.";
         err.hidden = false;
@@ -295,6 +297,14 @@
     $('export').addEventListener('click', () => Sapling.exportFile(data));
     $('import').addEventListener('change', (e) => handleImport(e.target, $('import-error')));
     $('import-setup').addEventListener('change', (e) => handleImport(e.target, $('form-error')));
+    $('try-sample').addEventListener('click', () => {
+      if (data.contacts.length && !confirm('Load sample data? It replaces what is in this browser. Download a backup first if you want to keep it.')) return;
+      fetch('sample-data.json').then((r) => r.json()).then((sample) => {
+        data = Object.assign(Sapling.empty(), sample);
+        Sapling.save(data);
+        show('lobby');
+      }).catch(() => { $('form-error').textContent = "Couldn't load the sample data. Try again on the live site."; $('form-error').hidden = false; });
+    });
 
     $('shelf').addEventListener('click', (e) => {
       const b = e.target.closest('[data-i]');

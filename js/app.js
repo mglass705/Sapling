@@ -71,6 +71,15 @@
 
   function nextSteps(p) {
     const steps = [];
+    const today = new Date().toISOString().slice(0, 10);
+    const due = data.contacts.filter((c) => c.nextDate && c.nextDate <= today);
+    if (due.length) {
+      steps.push(`Follow up with ${due.slice(0, 3).map((c) => c.name + (c.firm ? ' (' + c.firm + ')' : '')).join(', ')}${due.length > 3 ? ` and ${due.length - 3} more` : ''}. Their next step is due.`);
+    }
+    const noNext = data.contacts.filter((c) => (c.status === 'talked' || c.status === 'ongoing') && !c.nextStep);
+    if (noNext.length) {
+      steps.push(`${noNext.length} ${noNext.length === 1 ? 'person you\'ve' : 'people you\'ve'} talked to ${noNext.length === 1 ? 'has' : 'have'} no next step. Add one before reaching out to someone new.`);
+    }
     if (p.resume === 'no') steps.push('Build your resume first. Everything else in Sapling builds on it.');
     if (p.resume === 'needs-work') steps.push('Get your resume reviewed at your career center before your next application.');
 
@@ -94,7 +103,7 @@
     if (p.resources.includes('Wall Street Journal') && p.calls > 0) {
       steps.push('Before your next call, read one recent article about the person\'s firm or sector so you have something specific to ask.');
     }
-    return steps.slice(0, 5);
+    return steps.slice(0, 6);
   }
 
   function renderLobby() {
@@ -104,6 +113,8 @@
     const bits = [p.school, p.gradYear ? `Class of ${p.gradYear}` : '', p.major].filter(Boolean);
     $('summary').textContent = bits.join(' · ') + (p.paths.length ? ` · Interested in ${p.paths.join(', ')}` : '');
 
+    const n = data.contacts.length;
+    $('contact-count').textContent = n ? `${n} contact${n === 1 ? '' : 's'}` : 'Add your first';
     $('next-steps').innerHTML = nextSteps(p).map((s) => `<li>${esc(s)}</li>`).join('');
 
     const stage = STAGES.find((s) => s.id === p.stage);

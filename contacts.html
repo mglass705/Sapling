@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!--
+  Author: Matthew Glass
+  GU username: mglass2
+  Course: BMIS 235 Final Project
+  Page: Sapling contacts (sorted by industry, then firm, then role)
+  Built by Claude Code (AI) at Matthew's direction.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="author" content="Matthew Glass">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contacts | Sapling</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="js/store.js" defer></script>
+  <script src="js/contacts.js" defer></script>
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="img/logo.svg" alt="">Sapling</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="app.html">Lobby</a>
+        <a href="contacts.html" aria-current="page">Contacts</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="lobby-head">
+      <div>
+        <p class="kicker">Your network</p>
+        <h1>Contacts</h1>
+        <p class="muted" id="stats"></p>
+      </div>
+      <div class="row">
+        <button class="btn" id="add" type="button">Add contact</button>
+        <label class="btn ghost file-btn">Import a spreadsheet<input type="file" id="csv" accept=".csv,text/csv"></label>
+      </div>
+    </div>
+    <p class="muted small">Import any CSV with columns like Name, Firm, Industry, and Position, including the Connections file you can download from LinkedIn.</p>
+    <p class="notice" id="notice" role="status" hidden></p>
+
+    <form id="contact-form" class="panel form" novalidate hidden>
+      <h2 id="form-title">Add a contact</h2>
+      <div class="grid-2">
+        <label>Name<input name="name" required></label>
+        <label>Firm<input name="firm" list="firm-list"></label>
+        <label>Industry<select name="industry" id="industry-select"></select></label>
+        <label>Role<input name="role" placeholder="Analyst, Associate, VP..."></label>
+        <label>Location<input name="location" placeholder="Seattle, WA"></label>
+        <label>How you're connected<input name="connection" list="connection-list" placeholder="Alumni, referral, club..."></label>
+        <label>Introduced by<input name="introducedBy" list="name-list"></label>
+        <label>Status<select name="status" id="status-select"></select></label>
+        <label>Last talked<input name="lastTalked" type="date"></label>
+        <label>Next step<input name="nextStep" placeholder="Coffee over winter break"></label>
+        <label>Next step date<input name="nextDate" type="date"></label>
+        <label>LinkedIn<input name="linkedin" type="url" placeholder="https://www.linkedin.com/in/..."></label>
+      </div>
+      <label class="mt">Notes from your calls<textarea name="notes" rows="4" placeholder="What you talked about, advice they gave, things to bring up next time"></textarea></label>
+      <p class="error" id="form-error" role="alert" hidden></p>
+      <div class="row mt">
+        <button class="btn" type="submit">Save contact</button>
+        <button class="btn ghost" type="button" id="cancel">Cancel</button>
+        <button class="btn ghost danger" type="button" id="delete" hidden>Delete</button>
+      </div>
+      <datalist id="firm-list"></datalist>
+      <datalist id="name-list"></datalist>
+      <datalist id="connection-list">
+        <option value="Alumni"></option><option value="Referral"></option><option value="Club"></option>
+        <option value="Career trek"></option><option value="Visited campus"></option><option value="Family friend"></option>
+        <option value="Cold outreach"></option><option value="LinkedIn connection"></option>
+      </datalist>
+    </form>
+
+    <div class="panel filters">
+      <label>Search<input id="q" type="search" placeholder="Name, firm, role, or notes"></label>
+      <label>Industry<select id="f-industry"></select></label>
+      <label>Status<select id="f-status"></select></label>
+    </div>
+
+    <div id="groups"></div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">Built by Matthew Glass · BMIS 235 Final Project</div>
+  </footer>
+</body>
+</html>

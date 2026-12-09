@@ -17,6 +17,10 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 - [built] School resources: list what your school gives you (FactSet, WSJ, NYT, IBISWorld, etc.) and how to use each.
 - [built] Lobby dashboard that keeps everything orderly in one place.
 - [built] Backup file so your Sapling never gets lost, even if a chat or device "forgets."
+- [built] Console-style lobby inspired by the PS5 home screen: a row of tiles that grow when selected, with a spotlight panel under them. Arrow keys work too.
+- [built] Roundup: this week's headlines for your sectors and the firms you're applying to, pulled by a small Cloudflare Worker (no API key needed).
+- [planned] AI-written summary of the roundup, tailored to your role (for example an Industrials sector reporter interviewing for FIG).
+- [principle] Keep it clean and immersive, not a cockpit like FactSet.
 - [built] My work library: case competitions, stock pitches, sector reports, interview cases (like the D.A. Davidson PepsiCo case), club roles, and sources you use, with files stored in your browser and a talking outline for each.
 - [built] "What do you read?" answer built from your sources list.
 - [planned] AI reads your files (pitches, case studies) and drafts talking points.

@@ -52,6 +52,7 @@
           <label>Major or concentration<input name="major" placeholder="Finance"></label>
           <label>Hometown<input name="hometown" placeholder="Bellevue, WA"></label>
           <label>Networking calls so far<input name="calls" type="number" min="0" value="0"></label>
+          <label>Sectors you follow<input name="sectors" placeholder="Industrials, Financial institutions (FIG)"></label>
         </div>
 
         <fieldset>
@@ -81,21 +82,26 @@
 
         <p class="error" id="form-error" role="alert" hidden></p>
         <button class="btn" type="submit">Save and open my lobby</button>
+        <label class="file-inline">Already have a backup? <input type="file" id="import-setup" accept="application/json,.json" aria-label="Load a Sapling backup"></label>
       </form>
     </section>
 
     <section id="lobby" hidden>
-      <div class="lobby-head">
-        <div>
-          <p class="kicker">Your lobby</p>
-          <h1 id="hello"></h1>
-          <p class="muted" id="summary"></p>
+      <div class="console">
+        <div class="console-top">
+          <div>
+            <p class="kicker light">Your lobby</p>
+            <h1 id="hello"></h1>
+            <p id="summary"></p>
+          </div>
+          <button class="btn glass" id="edit-profile" type="button">Edit profile</button>
         </div>
-        <button class="btn ghost" id="edit-profile" type="button">Edit profile</button>
+        <div class="shelf" id="shelf" role="tablist" aria-label="Sapling sections"></div>
+        <div class="spotlight" id="spotlight" role="tabpanel" aria-live="polite"></div>
       </div>
 
       <div class="grid-2">
-        <section class="panel">
+        <section class="panel" id="next-panel">
           <h2>Your next steps</h2>
           <ol class="steps" id="next-steps"></ol>
         </section>
@@ -105,19 +111,16 @@
         </section>
       </div>
 
+      <section class="panel" id="roundup-panel">
+        <h2>Your roundup</h2>
+        <p class="muted small">This week's headlines for your sectors and the firms you're applying to. Pick one to bring up on your next call.</p>
+        <div class="chips" id="topics" role="tablist" aria-label="Roundup topics"></div>
+        <ul class="headlines" id="headlines"></ul>
+      </section>
+
       <section class="panel">
         <h2>Your resources</h2>
         <ul class="resource-list" id="resource-list"></ul>
-      </section>
-
-      <section>
-        <h2>Your Sapling</h2>
-        <div class="tiles">
-          <a class="tile" href="contacts.html"><h3>Contacts</h3><p>People you've met, call notes, and follow-ups.</p><span class="badge" id="contact-count">Open</span></a>
-          <a class="tile" href="applications.html"><h3>Applications</h3><p>Where you applied, status, deadlines, and who you know there.</p><span class="badge" id="app-count">Open</span></a>
-          <a class="tile" href="work.html"><h3>My work</h3><p>Case comps, stock pitches, sector reports, and files, with talking outlines.</p><span class="badge" id="work-count">Open</span></a>
-          <a class="tile" href="network.html"><h3>Network map</h3><p>See who you know, who introduced whom, and warm paths into firms.</p><span class="badge">Open</span></a>
-        </div>
       </section>
 
       <section class="panel backup">

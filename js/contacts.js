@@ -106,7 +106,7 @@
             <td data-label="Status"><span class="pill s-${esc(c.status)}">${esc(STATUS[c.status] || c.status)}</span></td>
             <td data-label="Last talked">${esc(fmtDate(c.lastTalked)) || '<span class="muted">Never</span>'}</td>
             <td data-label="Next step">${next}</td>
-            <td><button class="btn ghost small" type="button" data-edit="${esc(c.id)}" aria-label="Edit ${esc(c.name)}">Edit</button></td>
+            <td class="row-actions">${c.status === 'talked' || c.status === 'ongoing' ? `<button class="btn small" type="button" data-plan="${esc(c.id)}" aria-label="Plan a follow-up with ${esc(c.name)}">Plan follow-up</button>` : ''}<button class="btn ghost small" type="button" data-edit="${esc(c.id)}" aria-label="Edit ${esc(c.name)}">Edit</button></td>
           </tr>`;
         }).join('');
         return `<div class="firm"><h3>${esc(firm)}</h3>
@@ -115,6 +115,68 @@
       }).join('');
       return `<section class="panel industry"><h2>${esc(ind)} <span class="count">${count}</span></h2>${firmHtml}</section>`;
     }).join('');
+  }
+
+  const ADVICE = /recommend|advice|advised|suggest|told me|takeaway|should|offered|referred|introduc|consider|get .* experience/i;
+  function adviceFrom(notes) {
+    const sentences = String(notes || '').match(/[^.!?]+[.!?]?/g) || [];
+    const hit = sentences.map((x) => x.trim()).find((x) => ADVICE.test(x));
+    return hit || '';
+  }
+
+  function planFor(c) {
+    const p = data.profile || {};
+    const first = c.name.split(/\s+/)[0];
+    const home = String(p.hometown || '').split(',')[0].trim();
+    const city = String(c.location || '').split(',')[0].trim();
+    const nearby = home && city && (city === home || (/seattle|bellevue|redmond|kirkland|mercer island/i.test(city) && /seattle|bellevue|redmond|kirkland|mercer island/i.test(home)));
+    const firm = String(c.firm || '').replace(/\(.*?\)/g, '').trim();
+    const apps = data.applications.filter((a) => firm && a.firm && (a.firm.toLowerCase().includes(firm.toLowerCase()) || firm.toLowerCase().includes(a.firm.toLowerCase())) && !['Not selected', 'Declined'].includes(a.status));
+    const lastTip = adviceFrom(c.notes);
+    const recap = String(c.notes || '').trim();
+    const topics = [];
+    if (lastTip) topics.push(['Close the loop on their advice', `From your notes: "${esc(lastTip)}" Tell them what you did with it. People remember when their advice gets used.`]);
+    else if (recap) topics.push(['Pick up where you left off', `From your notes: "${esc(recap.length > 180 ? recap.slice(0, 177) + '...' : recap)}" Start from there so it feels like a continuation, not a restart.`]);
+    if (firm) topics.push([`What's new at ${firm}`, `Bring one recent headline about ${esc(firm)} or its sector and ask how it affects their work. <a href="https://news.google.com/search?q=${encodeURIComponent('"' + firm + '"')}" target="_blank" rel="noopener">Find one</a>`]);
+    topics.push(['Their path, one level deeper', `Ask about a decision they made, not their whole story: why ${c.role ? 'their role as ' + esc(c.role) : 'their current role'}, what surprised them, or what they would do differently.`]);
+    if (apps.length) topics.push(['Your application there', `You applied to ${esc(apps[0].role || firm)} (${esc(apps[0].status)}). Ask what the team values in interns, without asking for a favor up front.`]);
+    topics.push(['One update that connects to them', 'Share one thing from your semester that ties to what they told you or what they do. A link, not a highlight reel.']);
+    topics.push(['Something you can offer', 'A Gonzaga or club update they would care about, an article you read, or an intro to someone in your network.']);
+    const meet = nearby ? `grab coffee while I'm back in ${home} over winter break` : 'catch up on a quick call over winter break';
+    const draft = `Hi ${first},
+
+I hope your December is going well. Thanks again for your time${c.lastTalked ? '' : ' earlier this fall'}. ${lastTip ? 'Your advice stuck with me, and since we talked I [what you did with it].' : 'Since we talked, I [one update that connects to our conversation].'}
+
+I'd love to ${meet} if you have 30 minutes. I have a couple of questions about ${firm ? '[a recent development at ' + firm + ']' : '[a topic from your last conversation]'} and [one more specific question].
+
+Would any day the week of [date] work for you?
+
+Thanks,
+${(p.name || '').split(/\s+/)[0] || '[Your name]'}`;
+    return { topics, draft, meet: nearby ? 'Coffee in person' : 'Call or video chat', first };
+  }
+
+  function openPlan(c) {
+    const { topics, draft, meet, first } = planFor(c);
+    const box = $('plan');
+    box.innerHTML = `<div class="work-top"><h2>Follow-up with ${esc(c.name)}</h2><button class="btn ghost small" type="button" id="close-plan">Close</button></div>
+      <p class="muted">${esc(meet)}${c.firm ? ' · ' + esc(c.firm) : ''}. Give ${esc(first)} a reason to say yes: a few specific things to talk about, not just "can we meet?"</p>
+      <h3>What to talk about</h3>
+      <ol class="topics">${topics.map(([t, d]) => `<li><strong>${esc(t)}</strong><br><span class="small">${d}</span></li>`).join('')}</ol>
+      <h3>Draft message</h3>
+      <p class="small muted">Fill in the brackets in your own words. Sapling never sends anything for you.</p>
+      <label class="sr-only" for="plan-draft">Draft message</label>
+      <textarea id="plan-draft" rows="12">${esc(draft)}</textarea>
+      <div class="row mt"><button class="btn" type="button" id="copy-draft">Copy message</button><span class="muted small" id="copy-status" role="status"></span></div>`;
+    box.hidden = false;
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('close-plan').addEventListener('click', () => { box.hidden = true; });
+    $('copy-draft').addEventListener('click', () => {
+      const t = $('plan-draft');
+      const done = () => { $('copy-status').textContent = 'Copied.'; };
+      if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(done, () => { t.select(); document.execCommand('copy'); done(); });
+      else { t.select(); document.execCommand('copy'); done(); }
+    });
   }
 
   function openForm(c) {
@@ -237,6 +299,8 @@
     $('groups').addEventListener('click', (e) => {
       const id = e.target.closest('[data-edit]')?.dataset.edit;
       if (id) openForm(data.contacts.find((c) => c.id === id));
+      const pid = e.target.closest('[data-plan]')?.dataset.plan;
+      if (pid) openPlan(data.contacts.find((c) => c.id === pid));
     });
     ['q', 'f-industry', 'f-status'].forEach((id) => $(id).addEventListener('input', render));
     $('csv').addEventListener('change', (e) => {

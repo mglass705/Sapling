@@ -200,3 +200,9 @@ button.chip { font: inherit; font-size: 15px; }
 .headlines a:hover { color: var(--accent); text-decoration: underline; }
 .file-inline { display: block; margin-top: 14px; font-weight: 400; font-size: 14px; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .shelf-tile, .spotlight { transition: none; animation: none; } }
+
+.plan h3 { font-size: 17px; margin: 18px 0 8px; }
+.plan h2 { margin: 0; }
+.plan textarea { width: 100%; font: inherit; font-size: 15px; line-height: 1.55; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
+.topics { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
+.row-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }

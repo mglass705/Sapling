@@ -24,6 +24,7 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 - [built] My work library: case competitions, stock pitches, sector reports, interview cases (like the D.A. Davidson PepsiCo case), club roles, and sources you use, with files stored in your browser and a talking outline for each.
 - [built] "What do you read?" answer built from your sources list.
 - [planned] AI reads your files (pitches, case studies) and drafts talking points.
+- [built] Follow-up planner: for anyone you've talked to, Sapling suggests what to talk about (closing the loop on their advice, news at their firm, a deeper question, your application there, something you can offer) and drafts a coffee or call request with blanks for you to fill in.
 - [built] Applications tracker: status, deadlines with countdowns, next steps, and reminders in the lobby when something is due within a week.
 - [built] Interview prep links for each application: recent news, WSJ, Wall Street Oasis and Glassdoor interview questions, and LinkedIn alumni search.
 - [planned] AI pulls the news and questions in for you instead of linking out.

@@ -64,7 +64,7 @@
     const people = peopleAt(a.firm);
     const toReach = peopleAt(a.firm, true);
     const active = !['Not selected', 'Declined', 'Accepted'].includes(a.status);
-    return `<article class="panel app-card">
+    return `<article class="panel app-card grow-in">
       <div class="work-top"><span class="pill ${a.status === 'Not selected' || a.status === 'Declined' ? 's-to-reach' : a.status === 'Offer' || a.status === 'Accepted' ? 's-ongoing' : 's-talked'}">${esc(a.status)}</span>
         <button class="btn ghost small" type="button" data-edit="${esc(a.id)}" aria-label="Edit ${esc(a.firm)}">Edit</button></div>
       <h3>${esc(a.firm)}</h3>

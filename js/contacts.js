@@ -99,7 +99,7 @@
         const rows = firms[firm].sort((a, b) => rank(a.role) - rank(b.role) || a.name.localeCompare(b.name)).map((c) => {
           const name = c.linkedin ? `<a href="${esc(c.linkedin)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name);
           const next = c.nextStep ? `${esc(c.nextStep)}${c.nextDate ? `<br><span class="${isDue(c) ? 'due' : 'muted'} small">${isDue(c) ? 'Due ' : ''}${esc(fmtDate(c.nextDate))}</span>` : ''}` : '<span class="muted">None</span>';
-          return `<tr>
+          return `<tr class="grow-row">
             <td data-label="Name">${name}${c.introducedBy ? `<br><span class="muted small">via ${esc(c.introducedBy)}</span>` : ''}</td>
             <td data-label="Role">${esc(c.role)}</td>
             <td data-label="Connection">${esc(c.connection)}</td>
@@ -113,7 +113,7 @@
           <table class="contacts"><thead><tr><th>Name</th><th>Role</th><th>Connection</th><th>Status</th><th>Last talked</th><th>Next step</th><th><span class="sr-only">Edit</span></th></tr></thead>
           <tbody>${rows}</tbody></table></div>`;
       }).join('');
-      return `<section class="panel industry"><h2>${esc(ind)} <span class="count">${count}</span></h2>${firmHtml}</section>`;
+      return `<section class="panel industry grow-in"><h2>${esc(ind)} <span class="count">${count}</span></h2>${firmHtml}</section>`;
     }).join('');
   }
 

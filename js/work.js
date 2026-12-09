@@ -69,7 +69,7 @@
         : `<details class="outline"><summary>Talking outline</summary><dl>${outline(it).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
            <p class="small muted">Good for questions like:</p><ul class="small">${t.asks.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></details>
            ${!it.whatIDid || !it.result ? '<p class="small due">Add what you did and what came of it to finish this outline.</p>' : ''}`;
-      return `<article class="panel work-card">
+      return `<article class="panel work-card grow-in">
         <div class="work-top"><span class="badge">${esc(t.one)}</span><button class="btn ghost small" type="button" data-edit="${esc(it.id)}" aria-label="Edit ${esc(it.title)}">Edit</button></div>
         <h3>${esc(it.title)}</h3>
         ${it.type !== 'source' ? `<p class="muted small">${esc([it.org, it.date, it.myRole].filter(Boolean).join(' · '))}</p>` : ''}

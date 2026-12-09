@@ -42,6 +42,7 @@
   let data = Sapling.load();
   let selected = 0;
   let topic = null;
+  let firstShelf = true;
 
   const inDays = (d) => { const [y, m, dd] = d.split('-').map(Number); const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((new Date(y, m - 1, dd) - t) / 86400000); };
   const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + 's')}`;
@@ -160,8 +161,9 @@
 
   function renderShelf(list) {
     $('shelf').innerHTML = list.map((t, i) =>
-      `<button type="button" class="shelf-tile${i === selected ? ' on' : ''}" role="tab" aria-selected="${i === selected}" aria-label="${esc(t.label)}" data-i="${i}">
+      `<button type="button" class="shelf-tile${i === selected ? ' on' : ''}${firstShelf ? ' grow-in' : ''}" role="tab" aria-selected="${i === selected}" aria-label="${esc(t.label)}" data-i="${i}">
         <svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[t.id]}</svg><span class="lbl">${esc(t.label)}</span></button>`).join('');
+    firstShelf = false;
     const t = list[selected];
     const [label, href] = t.action;
     $('spotlight').innerHTML = `<h2>${esc(t.title)}</h2><p>${t.body}</p>${href.startsWith('#')
@@ -181,7 +183,7 @@
     const fallback = `<li class="muted">Headlines couldn't load right now. <a href="https://news.google.com/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">See ${esc(q)} on Google News</a>.</li>`;
     const draw = (items) => {
       box.innerHTML = items.slice(0, 6).map((i) =>
-        `<li><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a><span class="muted small">${esc([i.source, ago(i.date)].filter(Boolean).join(' · '))}</span></li>`).join('');
+        `<li class="grow-row"><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a><span class="muted small">${esc([i.source, ago(i.date)].filter(Boolean).join(' · '))}</span></li>`).join('');
     };
     const cacheKey = 'sapling.news.' + q;
     try {
@@ -224,7 +226,7 @@
     $('summary').textContent = bits.join(' · ') + ((p.paths || []).length ? ` · Interested in ${p.paths.join(', ')}` : '');
 
     const steps = nextSteps(p);
-    $('next-steps').innerHTML = steps.map((s) => `<li>${esc(s)}</li>`).join('');
+    $('next-steps').innerHTML = steps.map((s) => `<li class="grow-row">${esc(s)}</li>`).join('');
     renderShelf(tiles(p, steps));
 
     const stage = STAGES.find((s) => s.id === p.stage);

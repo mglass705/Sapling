@@ -102,7 +102,27 @@
     return e;
   };
 
+  function depths(graph) {
+    const adj = new Map();
+    graph.links.forEach((l) => {
+      if (!adj.has(l.s.id)) adj.set(l.s.id, []);
+      if (!adj.has(l.t.id)) adj.set(l.t.id, []);
+      adj.get(l.s.id).push(l.t); adj.get(l.t.id).push(l.s);
+    });
+    const d = new Map([['you', 0]]);
+    const q = [graph.nodes[0]];
+    while (q.length) {
+      const n = q.shift();
+      (adj.get(n.id) || []).forEach((m) => { if (!d.has(m.id)) { d.set(m.id, d.get(n.id) + 1); q.push(m); } });
+    }
+    let max = 0; d.forEach((v) => { max = Math.max(max, v); });
+    graph.nodes.forEach((n) => { if (!d.has(n.id)) d.set(n.id, max + 1); });
+    return d;
+  }
+
   function draw(graph) {
+    const depth = depths(graph);
+    const step = 0.32;
     const svg = $('map');
     svg.innerHTML = '';
     const xs = graph.nodes.map((n) => n.x), ys = graph.nodes.map((n) => n.y);
@@ -111,10 +131,14 @@
     const w = Math.max(...xs) - minX + pad, h = Math.max(...ys) - minY + pad;
     svg.setAttribute('viewBox', `${minX} ${minY} ${w} ${h}`);
     const gl = el('g', {}, svg);
-    graph.links.forEach((l) => el('line', { x1: l.s.x, y1: l.s.y, x2: l.t.x, y2: l.t.y, class: 'edge ' + l.kind }, gl));
+    graph.links.forEach((l) => {
+      const d = Math.max(depth.get(l.s.id), depth.get(l.t.id));
+      el('line', { x1: l.s.x, y1: l.s.y, x2: l.t.x, y2: l.t.y, class: 'edge grow-line ' + l.kind, pathLength: 1, style: `animation-delay:${(d - 1) * step + 0.15}s` }, gl);
+    });
     const gn = el('g', {}, svg);
     graph.nodes.forEach((n) => {
-      const g = el('g', { class: 'node ' + n.kind, tabindex: n.kind === 'you' ? -1 : 0, role: 'button', 'aria-label': n.label, transform: `translate(${n.x},${n.y})` }, gn);
+      const outer = el('g', { class: 'node ' + n.kind, tabindex: n.kind === 'you' ? -1 : 0, role: 'button', 'aria-label': n.label, transform: `translate(${n.x},${n.y})` }, gn);
+      const g = el('g', { class: 'sprout', style: `animation-delay:${depth.get(n.id) * step + 0.05}s` }, outer);
       if (n.kind === 'firm') el('rect', { x: -7, y: -7, width: 14, height: 14, rx: 3 }, g);
       else el('circle', { r: n.kind === 'you' ? 16 : n.kind === 'to-reach' ? 6 : 10 }, g);
       const showLabel = n.kind !== 'to-reach';
@@ -125,8 +149,8 @@
       const title = el('title', {}, g);
       title.textContent = n.kind === 'firm' ? `${n.label} (${n.members.length})` : n.label;
       const pick = () => select(n, graph);
-      g.addEventListener('click', pick);
-      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+      outer.addEventListener('click', pick);
+      outer.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
     });
   }
 

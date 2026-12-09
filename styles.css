@@ -207,3 +207,24 @@ button.chip { font: inherit; font-size: 15px; }
 .topics { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
 .row-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .sample-note { display: inline-block; margin: 10px 0 0; font-size: 14px; background: rgba(255,255,255,.12); border-radius: 8px; padding: 6px 10px; color: #e6f5ec; }
+
+/* Growth animations: things sprout from the root outward */
+.grow-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawLine 0.45s cubic-bezier(.3,.7,.3,1) forwards; }
+.sprout { transform-box: fill-box; transform-origin: center; animation: sprout 0.55s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes drawLine { to { stroke-dashoffset: 0; } }
+@keyframes sprout { from { opacity: 0; transform: scale(0); } }
+.grow-in { animation: growIn 0.6s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes growIn { from { opacity: 0; transform: translateY(18px) scale(0.94); } }
+.grow-row { animation: growRow 0.45s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes growRow { from { opacity: 0; transform: translateX(-14px); } }
+:is(#groups, .work-grid, .tiles, #shelf, #items) > :nth-child(2), .grow-row:nth-child(2) { animation-delay: .06s; }
+:is(#groups, .work-grid, .tiles, #shelf, #items) > :nth-child(3), .grow-row:nth-child(3) { animation-delay: .12s; }
+:is(#groups, .work-grid, .tiles, #shelf, #items) > :nth-child(4), .grow-row:nth-child(4) { animation-delay: .18s; }
+:is(#groups, .work-grid, .tiles, #shelf, #items) > :nth-child(5), .grow-row:nth-child(5) { animation-delay: .24s; }
+:is(#groups, .work-grid, .tiles, #shelf, #items) > :nth-child(6), .grow-row:nth-child(6) { animation-delay: .30s; }
+:is(#groups, .work-grid, .tiles, #shelf, #items) > :nth-child(n+7), .grow-row:nth-child(n+7) { animation-delay: .36s; }
+.shelf-tile.on.grow-in { animation: growInOn 0.6s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes growInOn { from { opacity: 0; transform: translateY(18px) scale(0.94); } to { transform: scale(1.14); } }
+@media (prefers-reduced-motion: reduce) {
+  .grow-line, .sprout, .grow-in, .grow-row, .shelf-tile.on.grow-in { animation: none; stroke-dashoffset: 0; }
+}

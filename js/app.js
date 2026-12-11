@@ -3,15 +3,22 @@
   Author: Matthew Glass (mglass2). Written by Claude Code (AI) at Matthew's direction.
 */
 (() => {
-  const PATHS = ['Investment banking', 'Wealth management', 'Consulting', 'Corporate finance', 'Accounting', 'Equity research', 'Private equity or VC', 'Entrepreneurship'];
+  const PATHS = ['Investment banking', 'Wealth management', 'Consulting', 'Corporate finance', 'Accounting', 'Equity research',
+    'Private equity or VC', 'Sales and trading', 'Real estate', 'Entrepreneurship'];
+
+  const PLACES = ['Seattle, WA', 'New York, NY', 'San Francisco, CA', 'Los Angeles, CA', 'Chicago, IL', 'Boston, MA', 'Denver, CO',
+    'Dallas, TX', 'Charlotte, NC', 'Portland, OR', 'Spokane, WA', 'Open to anywhere'];
 
   const STAGES = [
-    { id: 'starting', label: 'Just getting started' },
-    { id: 'resume', label: 'Have a resume, no calls yet' },
-    { id: 'networking', label: 'Networking: had a few calls' },
-    { id: 'applying', label: 'Applying to internships' },
-    { id: 'interviewing', label: 'Interviewing' }
+    { id: 'exploring', label: 'Exploring which path fits' },
+    { id: 'resume', label: 'Building my resume' },
+    { id: 'networking', label: 'Networking' },
+    { id: 'applying', label: 'Applying' },
+    { id: 'interviewing', label: 'Interviewing' },
+    { id: 'waiting', label: 'Waiting to hear back' },
+    { id: 'offer', label: 'Have an offer' }
   ];
+  const OLD_STAGE = { starting: 'exploring', resume: 'resume', networking: 'networking', applying: 'applying', interviewing: 'interviewing' };
 
   const RESOURCES = {
     'FactSet': 'Pull comps and recent deals for a firm before an interview.',
@@ -21,12 +28,36 @@
     'Bloomberg Terminal': 'Check market data and news for the sector you want to work in.',
     'PitchBook': "Look up a firm's recent deals and portfolio before you reach out.",
     'Capital IQ': "Research a company's financials and comparable companies.",
-    'LinkedIn Learning': 'Take a short Excel or financial modeling course.',
-    'Handshake': 'Find postings and employer info sessions at your school.'
+    'LinkedIn': "Find alumni at a firm and see who you're connected to before reaching out.",
+    "Your school's job platform": 'Postings, employer info sessions and career advising (Handshake, or your school’s own, like ZagsIgnite).'
+  };
+  const OLD_RESOURCE = { 'LinkedIn Learning': 'LinkedIn', 'Handshake': "Your school's job platform" };
+
+  const RESUME_CHECKS = [
+    { id: 'onePage', label: 'Fits on one page' },
+    { id: 'eduFirst', label: 'Education is at the top, with your school, expected graduation and GPA if it helps' },
+    { id: 'verbs', label: 'Each bullet starts with a strong action verb (built, led, analyzed)' },
+    { id: 'numbers', label: 'Bullets show results, with a number where you can' },
+    { id: 'clubs', label: 'Club roles, pitches and case competitions are written up like real experience' },
+    { id: 'skills', label: 'Skills line names real tools (Excel, PowerPoint, FactSet)' },
+    { id: 'format', label: 'Same fonts, dates and spacing all the way down' },
+    { id: 'pdf', label: 'Saved as a PDF with your name in the file name' }
+  ];
+
+  const TAILOR = {
+    'Investment banking': 'Lead with anything deal-like: pitches, valuation work, case competitions. Keep Skills technical (Excel, modeling, FactSet).',
+    'Private equity or VC': 'Show investment judgment: pitches with a clear thesis, startup or VC competitions, and any modeling.',
+    'Wealth management': 'Show client-facing and communication work, your interest in markets, and progress on the SIE.',
+    'Consulting': 'Frame bullets as problem, action and result, with teamwork and impact up front.',
+    'Corporate finance': 'Highlight analysis, budgeting or forecasting, and Excel accuracy.',
+    'Accounting': 'Highlight accuracy, any accounting coursework or tax work, and CPA plans if you have them.',
+    'Equity research': 'Lead with stock pitches and sector reports, and how your calls turned out.',
+    'Sales and trading': 'Show quick thinking under pressure, markets knowledge and any trading competitions.',
+    'Real estate': 'Show any property, development or REIT analysis and modeling.',
+    'Entrepreneurship': 'Show things you started or built, and what came of them.'
   };
 
-  const RESUME_LABELS = { yes: 'Solid', 'needs-work': 'Needs work', no: 'Not yet' };
-  const CLOSED = ['Not selected', 'Declined', 'Accepted'];
+  const ACTION_VERBS = /^(achieved|advised|analy[sz]ed|assessed|assisted|authored|automated|built|calculated|collaborated|compiled|conducted|coordinated|created|delivered|designed|developed|directed|drafted|drove|evaluated|executed|expanded|facilitated|forecasted|generated|grew|guided|helped|identified|implemented|improved|increased|initiated|launched|led|managed|marketed|mentored|modeled|negotiated|organized|oversaw|partnered|performed|pitched|planned|prepared|presented|produced|recruited|reduced|researched|reviewed|served|spearheaded|streamlined|supported|taught|trained|valued|won|wrote)\b/i;
 
   const ICONS = {
     next: '<path d="M5 12l4 4L19 6"/>',
@@ -36,6 +67,7 @@
     applications: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18"/>',
     work: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'
   };
+  const CLOSED = ['Not selected', 'Declined', 'Accepted'];
 
   const $ = (id) => document.getElementById(id);
   const esc = Sapling.esc;
@@ -43,28 +75,70 @@
   let selected = 0;
   let topic = null;
   let firstShelf = true;
+  let autoChecked = new Set();
 
   const inDays = (d) => { const [y, m, dd] = d.split('-').map(Number); const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((new Date(y, m - 1, dd) - t) / 86400000); };
   const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + 's')}`;
+  const talkedTo = () => data.contacts.filter((c) => c.status === 'talked' || c.status === 'ongoing');
 
-  function buildForm() {
-    $('paths').innerHTML = PATHS.map((p) =>
-      `<label class="chip"><input type="checkbox" name="paths" value="${esc(p)}">${esc(p)}</label>`).join('');
-    $('stages').innerHTML = STAGES.map((s, i) =>
-      `<label class="chip"><input type="radio" name="stage" value="${s.id}"${i === 0 ? ' checked' : ''}>${esc(s.label)}</label>`).join('');
-    $('resources').innerHTML = Object.keys(RESOURCES).map((r) =>
-      `<label class="chip"><input type="checkbox" name="resources" value="${esc(r)}">${esc(r)}</label>`).join('');
+  // Bring older profiles up to date: one stage becomes a list, call counts come from Contacts, resources renamed.
+  function migrate(p) {
+    if (!p) return p;
+    if (!Array.isArray(p.stages)) p.stages = p.stage ? [OLD_STAGE[p.stage] || p.stage] : [];
+    delete p.stage;
+    delete p.calls;
+    p.resources = [...new Set((p.resources || []).map((r) => OLD_RESOURCE[r] || r))];
+    if (!Array.isArray(p.places)) p.places = [];
+    if (!Array.isArray(p.resumeChecks)) {
+      p.resumeChecks = [];
+      p.noResume = p.resume === 'no';
+    }
+    delete p.resume;
+    return p;
   }
 
-  const FIELDS = ['name', 'school', 'gradYear', 'major', 'hometown', 'calls', 'sectors', 'otherResources'];
+  function resumeStatus(p) {
+    if (p.noResume) return { key: 'none', label: 'Not yet' };
+    const n = (p.resumeChecks || []).length;
+    if (n >= 7) return { key: 'solid', label: `Solid (${n} of 8)` };
+    if (n >= 4) return { key: 'work', label: `Needs some work (${n} of 8)` };
+    return { key: 'start', label: n ? `Needs work (${n} of 8)` : 'Not checked yet' };
+  }
+
+  function buildForm() {
+    const chip = (name, value, label, type = 'checkbox') =>
+      `<label class="chip"><input type="${type}" name="${name}" value="${esc(value)}">${esc(label || value)}</label>`;
+    $('paths').innerHTML = PATHS.map((x) => chip('paths', x)).join('');
+    $('places').innerHTML = PLACES.map((x) => chip('places', x)).join('');
+    $('stages').innerHTML = STAGES.map((x) => chip('stages', x.id, x.label)).join('');
+    $('resources').innerHTML = Object.keys(RESOURCES).map((x) => chip('resources', x)).join('');
+    $('resume-items').innerHTML = RESUME_CHECKS.map((c) =>
+      `<label class="chip check"><input type="checkbox" name="resumeChecks" value="${c.id}">${esc(c.label)}<span class="auto" data-auto="${c.id}" hidden>checked from your PDF</span></label>`).join('');
+    updateResumeUI();
+  }
+
+  function updateResumeUI() {
+    const f = $('profile-form');
+    const none = f.elements.noResume.checked;
+    $('resume-check').hidden = none;
+    const n = f.querySelectorAll('input[name="resumeChecks"]:checked').length;
+    $('resume-score').textContent = `${n} of ${RESUME_CHECKS.length}`;
+    f.querySelectorAll('[data-auto]').forEach((el) => { el.hidden = !autoChecked.has(el.dataset.auto); });
+    const paths = [...f.querySelectorAll('input[name="paths"]:checked')].map((i) => i.value);
+    const tips = paths.filter((x) => TAILOR[x]).map((x) => `<li><strong>${esc(x)}:</strong> ${esc(TAILOR[x])}</li>`);
+    $('tailor-tips').innerHTML = `<p class="small"><strong>Tailoring.</strong> Keep one resume per path, not one per firm. For a specific firm, reorder bullets so the most relevant work comes first, and name coverage that matches theirs (for example, food, beverage and ag work for a food and ag boutique).</p>`
+      + (tips.length ? `<ul class="small">${tips.join('')}</ul>` : '<p class="small muted">Pick your career paths above to see tips for each.</p>');
+  }
+
+  const FIELDS = ['name', 'school', 'gradYear', 'major', 'hometown', 'sectors', 'otherPlaces', 'otherPaths', 'experience', 'otherResources'];
 
   function fillForm(p) {
     const f = $('profile-form');
-    FIELDS.forEach((k) => { if (p[k] != null && f.elements[k]) f.elements[k].value = p[k]; });
-    f.querySelectorAll('input[name="paths"]').forEach((i) => { i.checked = (p.paths || []).includes(i.value); });
-    f.querySelectorAll('input[name="resources"]').forEach((i) => { i.checked = (p.resources || []).includes(i.value); });
-    f.querySelectorAll('input[name="stage"]').forEach((i) => { i.checked = i.value === p.stage; });
-    f.querySelectorAll('input[name="resume"]').forEach((i) => { i.checked = i.value === p.resume; });
+    FIELDS.forEach((k) => { if (f.elements[k]) f.elements[k].value = p[k] != null ? p[k] : ''; });
+    const set = (name, list) => f.querySelectorAll(`input[name="${name}"]`).forEach((i) => { i.checked = (list || []).includes(i.value); });
+    set('paths', p.paths); set('places', p.places); set('stages', p.stages); set('resources', p.resources); set('resumeChecks', p.resumeChecks);
+    f.elements.noResume.checked = !!p.noResume;
+    updateResumeUI();
   }
 
   function readForm() {
@@ -72,16 +146,98 @@
     const checked = (name) => [...f.querySelectorAll(`input[name="${name}"]:checked`)].map((i) => i.value);
     const p = {};
     FIELDS.forEach((k) => { p[k] = (f.elements[k].value || '').trim(); });
-    p.calls = Math.max(0, parseInt(p.calls, 10) || 0);
     p.paths = checked('paths');
-    p.stage = checked('stage')[0] || 'starting';
-    p.resume = checked('resume')[0] || 'no';
+    p.places = checked('places');
+    p.stages = checked('stages');
     p.resources = checked('resources');
+    p.resumeChecks = checked('resumeChecks');
+    p.noResume = f.elements.noResume.checked;
     return p;
+  }
+
+  // ---- Resume PDF: read it in the browser, fill in experience, and check what can be checked ----
+  async function pdfLines(file) {
+    const lib = window.pdfjsLib;
+    if (!lib) throw new Error('reader missing');
+    lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const doc = await lib.getDocument({ data: await file.arrayBuffer() }).promise;
+    const lines = [];
+    for (let n = 1; n <= doc.numPages; n++) {
+      const content = await (await doc.getPage(n)).getTextContent();
+      const rows = new Map();
+      content.items.forEach((it) => {
+        if (!it.str.trim()) return;
+        const y = Math.round(it.transform[5] / 3);
+        if (!rows.has(y)) rows.set(y, []);
+        rows.get(y).push(it);
+      });
+      [...rows.keys()].sort((a, b) => b - a).forEach((y) => {
+        lines.push(rows.get(y).sort((a, b) => a.transform[4] - b.transform[4]).map((it) => it.str).join(' ').replace(/\s+/g, ' ').trim());
+      });
+    }
+    return { lines, pages: doc.numPages };
+  }
+
+  const DATE = /\b(19|20)\d{2}\b|\bpresent\b/i;
+  const HEAD = /^(education|experience|work experience|professional experience|leadership|leadership experience|activities|skills|skills,? activities.*|interests|projects|certifications|honors)\b/i;
+  const BULLET = /^[•●▪■◦\-–*]\s*/;
+
+  function assessResume({ lines, pages }, name) {
+    const text = lines.join('\n');
+    const idx = (re) => lines.findIndex((l) => re.test(l) && l.length < 60);
+    const edu = idx(/^education\b/i), exp = idx(/experience\b/i);
+    const bullets = lines.filter((l) => BULLET.test(l)).map((l) => l.replace(BULLET, ''));
+    const verbShare = bullets.length ? bullets.filter((b) => ACTION_VERBS.test(b)).length / bullets.length : 0;
+    const numShare = bullets.length ? bullets.filter((b) => /\d/.test(b)).length / bullets.length : 0;
+    const found = new Set();
+    if (pages === 1) found.add('onePage');
+    if (edu >= 0 && (exp < 0 || edu < exp)) found.add('eduFirst');
+    if (bullets.length && verbShare >= 0.7) found.add('verbs');
+    if (bullets.length && numShare >= 0.4) found.add('numbers');
+    if (/\b(excel|powerpoint|factset|bloomberg|capital iq|pitchbook|python|tableau)\b/i.test(text)) found.add('skills');
+    const who = String($('profile-form').elements.name.value || '').toLowerCase().split(/\s+/).filter((w) => w.length > 1);
+    if (who.some((w) => name.toLowerCase().includes(w))) found.add('pdf');
+    // experience: lines in the experience and leadership sections that carry a date and aren't bullets
+    const exper = [];
+    let inExp = false;
+    lines.forEach((l) => {
+      if (HEAD.test(l) && l.length < 60) { inExp = /experience|leadership|activities/i.test(l) && !/skills/i.test(l); return; }
+      if (inExp && !BULLET.test(l) && DATE.test(l) && l.length < 140) exper.push(l);
+    });
+    return { found, exper: exper.slice(0, 10), bullets: bullets.length, verbShare, numShare, pages };
+  }
+
+  async function handleResume(file) {
+    const status = $('resume-status');
+    status.hidden = false;
+    status.textContent = 'Reading your resume...';
+    try {
+      const parsed = await pdfLines(file);
+      const r = assessResume(parsed, file.name);
+      const f = $('profile-form');
+      autoChecked = r.found;
+      f.querySelectorAll('input[name="resumeChecks"]').forEach((i) => { if (r.found.has(i.value)) i.checked = true; });
+      f.elements.noResume.checked = false;
+      if (r.exper.length && !f.elements.experience.value.trim()) f.elements.experience.value = r.exper.join('\n');
+      updateResumeUI();
+      // keep the file with your work
+      const id = 'w' + Date.now().toString(36);
+      await Sapling.putFile(id, file);
+      let item = data.library.find((i) => i.type === 'resume');
+      if (!item) { item = { id: 'w' + Math.random().toString(36).slice(2, 9), type: 'resume', title: 'My resume', org: '', date: '', myRole: '', whatIDid: '', result: '', skills: '', link: '', files: [] }; data.library.push(item); }
+      item.files.push({ id, name: file.name, size: file.size, type: file.type });
+      Sapling.save(data);
+      const bits = [`${plural(r.pages, 'page')}`, `${plural(r.bullets, 'bullet')}`];
+      if (r.bullets) bits.push(`${Math.round(r.verbShare * 100)}% start with an action verb`, `${Math.round(r.numShare * 100)}% have a number`);
+      status.textContent = `Read it: ${bits.join(', ')}. ${r.exper.length ? `Filled in ${plural(r.exper.length, 'experience line')} below, so check them.` : 'Add your experience below.'} Saved in My work. Tick anything else that's true.`;
+    } catch (e) {
+      status.textContent = "Couldn't read that PDF here. It may be a scanned image. You can still fill in the check by hand.";
+    }
   }
 
   function nextSteps(p) {
     const steps = [];
+    const stages = p.stages || [];
     const due = data.contacts.filter((c) => c.nextDate && inDays(c.nextDate) <= 0);
     if (due.length) {
       steps.push(`Follow up with ${due.slice(0, 3).map((c) => c.name + (c.firm ? ' (' + c.firm + ')' : '')).join(', ')}${due.length > 3 ? ` and ${due.length - 3} more` : ''}. Their next step is due.`);
@@ -91,29 +247,43 @@
       if (a.deadline && inDays(a.deadline) >= 0 && inDays(a.deadline) <= 7) steps.push(`${a.firm} application is due in ${plural(inDays(a.deadline), 'day')}.`);
       if (a.nextDate && inDays(a.nextDate) >= 0 && inDays(a.nextDate) <= 7) steps.push(`${a.firm}: ${a.nextStep || 'next step'} in ${plural(inDays(a.nextDate), 'day')}. Open Applications for prep links and who you know there.`);
     });
-    const noNext = data.contacts.filter((c) => (c.status === 'talked' || c.status === 'ongoing') && !c.nextStep);
+    const talked = talkedTo();
+    const noNext = talked.filter((c) => !c.nextStep);
     if (noNext.length) {
       steps.push(`${noNext.length === 1 ? "1 person you've" : noNext.length + " people you've"} talked to ${noNext.length === 1 ? 'has' : 'have'} no next step. Add one before reaching out to someone new.`);
     }
-    if (p.resume === 'no') steps.push('Build your resume first. Everything else in Sapling builds on it.');
-    if (p.resume === 'needs-work') steps.push('Get your resume reviewed at your career center before your next application.');
-    if (p.calls === 0) {
+    const rs = resumeStatus(p);
+    if (rs.key === 'none') steps.push('Build your resume first. Start from one of the templates in your profile.');
+    else if (rs.key !== 'solid') {
+      const missing = RESUME_CHECKS.filter((c) => !(p.resumeChecks || []).includes(c.id)).slice(0, 2).map((c) => c.label.toLowerCase());
+      steps.push(`Tighten your resume: ${missing.join('; ')}.`);
+    }
+    const places = (p.places || []).filter((x) => x !== 'Open to anywhere').concat(String(p.otherPlaces || '').split(/[;\n]/).map((x) => x.trim()).filter(Boolean));
+    places.slice(0, 2).forEach((place) => {
+      const city = place.split(',')[0].trim().toLowerCase();
+      const there = data.contacts.filter((c) => (c.location || '').toLowerCase().includes(city));
+      const warm = there.filter((c) => c.status === 'talked' || c.status === 'ongoing');
+      if (!there.length) steps.push(`You'd like to work in ${place.split(',')[0]}, but nobody in your contacts is there yet. Look for alumni there on LinkedIn.`);
+      else if (!warm.length) steps.push(`You'd like to work in ${place.split(',')[0]}. You have ${plural(there.length, 'person', 'people')} there to reach out to, but haven't talked to anyone yet.`);
+    });
+    if (!talked.length) {
       steps.push('Line up your first three conversations. Start with alumni from your school or clubs, since they are the most likely to say yes.');
-    } else if (p.calls <= 5) {
+    } else if (talked.length <= 5) {
       steps.push("Follow up with the people you've already talked to before reaching out to new ones. Going deeper beats going wider.");
     } else {
-      steps.push(`You've had ${p.calls} calls. Pick your three strongest relationships and plan a specific follow-up for each.`);
+      steps.push(`You've talked to ${talked.length} people. Pick your three strongest relationships and plan a specific follow-up for each.`);
     }
-    const thin = data.library.filter((i) => i.type !== 'source' && (!i.whatIDid || !i.result));
+    const thin = data.library.filter((i) => !['source', 'resume'].includes(i.type) && (!i.whatIDid || !i.result));
     if (thin.length) steps.push(`Finish the talking outline for ${thin.length === 1 ? thin[0].title : thin.length + ' items in My work'} so you can speak to ${thin.length === 1 ? 'it' : 'them'} without notes.`);
-    if (p.stage === 'applying' && !data.applications.length) steps.push('Add each application and its deadline in Applications so nothing slips.');
-    if (p.stage === 'interviewing') steps.push('Prep for each interview: research the firm, its recent deals, and the questions it tends to ask.');
+    if (stages.includes('applying') && !data.applications.length) steps.push('Add each application and its deadline in Applications so nothing slips.');
+    if (stages.includes('interviewing')) steps.push('Prep for each interview: research the firm, its recent deals, and the questions it tends to ask.');
+    if (stages.includes('waiting')) steps.push("While you wait: if a firm said when you'd hear back and that date has passed, a short, polite check-in is fine.");
     if ((p.paths || []).includes('Investment banking') || (p.paths || []).includes('Private equity or VC')) {
       steps.push('Get comfortable walking through the three financial statements and basic valuation. Early interviews test both.');
     } else if ((p.paths || []).includes('Wealth management')) {
       steps.push('Be ready to talk about the markets and how you would explain an investment to a client.');
     }
-    return steps.slice(0, 7);
+    return steps.slice(0, 8);
   }
 
   function longestChain() {
@@ -223,17 +393,22 @@
     $('hello').textContent = `Hi, ${first}`;
     $('sample-note').hidden = !data.sample;
     const bits = [p.school, p.gradYear ? `Class of ${p.gradYear}` : '', p.major].filter(Boolean);
-    $('summary').textContent = bits.join(' · ') + ((p.paths || []).length ? ` · Interested in ${p.paths.join(', ')}` : '');
+    const allPaths = (p.paths || []).concat(p.otherPaths ? [p.otherPaths] : []);
+    $('summary').textContent = bits.join(' · ') + (allPaths.length ? ` · Interested in ${allPaths.join(', ')}` : '');
 
     const steps = nextSteps(p);
     $('next-steps').innerHTML = steps.map((s) => `<li class="grow-row">${esc(s)}</li>`).join('');
     renderShelf(tiles(p, steps));
 
-    const stage = STAGES.find((s) => s.id === p.stage);
+    const stageText = (p.stages || []).map((id) => (STAGES.find((x) => x.id === id) || {}).label).filter(Boolean).join(', ');
+    const places = (p.places || []).concat(p.otherPlaces ? [p.otherPlaces] : []).join('; ');
+    const exp = String(p.experience || '').split('\n').filter((x) => x.trim()).length;
     $('status').innerHTML = [
-      ['Stage', stage ? stage.label : ''],
-      ['Networking calls', String(p.calls)],
-      ['Resume', RESUME_LABELS[p.resume] || ''],
+      ['Right now', stageText || 'Not set'],
+      ["People you've talked to", `${talkedTo().length} (from Contacts)`],
+      ['Resume', resumeStatus(p).label],
+      ['Experience', exp ? plural(exp, 'entry', 'entries') : 'Not added'],
+      ['Open to working in', places || 'Not set'],
       ['Sectors', p.sectors || 'Not set'],
       ['Hometown', p.hometown || 'Not set']
     ].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
@@ -245,6 +420,7 @@
   }
 
   function show(view) {
+    if (data.profile) migrate(data.profile);
     $('setup').hidden = view !== 'setup';
     $('lobby').hidden = view !== 'lobby';
     if (view === 'lobby') renderLobby();
@@ -294,8 +470,13 @@
       show('lobby');
     });
     $('profile-form').elements.name.addEventListener('input', () => { $('form-error').hidden = true; });
+    Sapling.noEnterSubmit($('profile-form'));
+    $('profile-form').addEventListener('change', (e) => {
+      if (['resumeChecks', 'noResume', 'paths'].includes(e.target.name)) updateResumeUI();
+    });
+    $('resume-file').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) handleResume(f); e.target.value = ''; });
 
-    $('edit-profile').addEventListener('click', () => { fillForm(data.profile); show('setup'); });
+    $('edit-profile').addEventListener('click', () => { migrate(data.profile); autoChecked = new Set(); $('resume-status').hidden = true; fillForm(data.profile); show('setup'); });
     $('export').addEventListener('click', () => Sapling.exportFile(data));
     $('import').addEventListener('change', (e) => handleImport(e.target, $('import-error')));
     $('import-setup').addEventListener('change', (e) => handleImport(e.target, $('form-error')));

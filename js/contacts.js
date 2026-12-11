@@ -277,6 +277,7 @@ ${(p.name || '').split(/\s+/)[0] || '[Your name]'}`;
   }
 
   function init() {
+    Sapling.noEnterSubmit($('contact-form'));
     options($('status-select'), Object.entries(STATUS));
     options($('f-status'), [['due', 'Follow-up due']].concat(Object.entries(STATUS)), 'All statuses');
     refreshLists();

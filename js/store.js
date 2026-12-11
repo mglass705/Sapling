@@ -78,9 +78,21 @@ const Sapling = (() => {
     return data;
   }
 
+  // Pressing Enter in a text box moves to the next field instead of saving and closing the form.
+  function noEnterSubmit(form) {
+    form.addEventListener('keydown', (e) => {
+      const t = e.target;
+      if (e.key !== 'Enter' || t.tagName !== 'INPUT' || ['checkbox', 'radio', 'file', 'submit', 'button'].includes(t.type)) return;
+      e.preventDefault();
+      const fields = [...form.querySelectorAll('input:not([type=hidden]):not([type=file]), select, textarea')].filter((x) => !x.disabled && x.offsetParent);
+      const next = fields[fields.indexOf(t) + 1];
+      if (next) next.focus();
+    });
+  }
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
-  return { load, save, exportFile, importFile, esc, empty, putFile, getFile, delFile };
+  return { load, save, exportFile, importFile, esc, empty, putFile, getFile, delFile, noEnterSubmit };
 })();

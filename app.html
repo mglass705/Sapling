@@ -14,6 +14,7 @@
   <title>Lobby | Sapling</title>
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <script src="js/store.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
@@ -40,6 +41,7 @@
       <p class="muted">Tell Sapling who you are and where you're at. Everything stays in this browser.</p>
 
       <form id="profile-form" class="panel form" novalidate>
+        <h2 class="form-h">The basics</h2>
         <div class="grid-2">
           <label>Your name<input name="name" required autocomplete="name"></label>
           <label>School<input name="school" placeholder="Gonzaga University"></label>
@@ -49,33 +51,61 @@
               <option selected>2029</option><option>2030</option><option>2031</option>
             </select>
           </label>
-          <label>Major or concentration<input name="major" placeholder="Finance"></label>
+          <label>Major or concentration<input name="major" placeholder="Finance, MIS concentration"></label>
           <label>Hometown<input name="hometown" placeholder="Bellevue, WA"></label>
-          <label>Networking calls so far<input name="calls" type="number" min="0" value="0"></label>
-          <label>Sectors you follow<input name="sectors" placeholder="Industrials, Financial institutions (FIG)"></label>
+          <label>Sectors you follow or want to cover<input name="sectors" placeholder="Industrials, FIG, food, beverage and ag"></label>
         </div>
 
         <fieldset>
-          <legend>Career paths you're interested in</legend>
+          <legend>Where you'd like to work <span class="hint">Internships or after graduation. Pick any.</span></legend>
+          <div class="chips" id="places"></div>
+          <label class="mt">Somewhere else?<input name="otherPlaces" placeholder="Raleigh, NC; London"></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Career paths you're interested in <span class="hint">Pick any.</span></legend>
           <div class="chips" id="paths"></div>
+          <label class="mt">Something else?<input name="otherPaths" placeholder="Restructuring, sales and trading..."></label>
         </fieldset>
 
         <fieldset>
-          <legend>Where are you in the process?</legend>
-          <div class="stack" id="stages"></div>
+          <legend>Where you are right now <span class="hint">Pick everything that's true. Most people are doing a few at once.</span></legend>
+          <div class="chips" id="stages"></div>
         </fieldset>
 
         <fieldset>
-          <legend>Do you have a resume?</legend>
-          <div class="chips">
-            <label class="chip"><input type="radio" name="resume" value="yes" checked>Yes, it's solid</label>
-            <label class="chip"><input type="radio" name="resume" value="needs-work">Yes, but it needs work</label>
-            <label class="chip"><input type="radio" name="resume" value="no">Not yet</label>
+          <legend>Experience <span class="hint">Jobs, internships, clubs and leadership. One per line.</span></legend>
+          <textarea name="experience" rows="4" placeholder="Industrials Sector Leader, GU Investment Club, Fall 2026&#10;Director of Marketing, TAMID at Gonzaga, Fall 2026"></textarea>
+        </fieldset>
+
+        <fieldset>
+          <legend>Your resume</legend>
+          <label class="upload">Upload your resume (PDF) and Sapling will check it and fill in your experience
+            <input type="file" id="resume-file" accept="application/pdf,.pdf">
+          </label>
+          <p class="notice" id="resume-status" role="status" hidden></p>
+          <label class="chip solo"><input type="checkbox" name="noResume"> I don't have a resume yet</label>
+          <div id="resume-check">
+            <p class="check-head">Resume check <span id="resume-score" class="badge"></span></p>
+            <div class="stack" id="resume-items"></div>
           </div>
+          <details class="outline">
+            <summary>Templates and how to tailor it</summary>
+            <div class="tailor">
+              <p class="small"><strong>Start from a proven format.</strong> Finance resumes are one page with Education first, then Experience, then Skills and Interests.</p>
+              <ul class="small">
+                <li><a href="https://www.wallstreetoasis.com/forums/investment-banking-resume-template" target="_blank" rel="noopener">Wall Street Oasis: free undergraduate investment banking template</a></li>
+                <li><a href="https://www.mergersandinquisitions.com/investment-banking-resume-examples/" target="_blank" rel="noopener">Mergers &amp; Inquisitions: resume templates and examples</a></li>
+                <li><a href="https://www.mccombs.utexas.edu/media/my-mccombs/documents/canfield-bhp/Template---RecruitMcCombs-BBA-Resume-Template-(1).pdf" target="_blank" rel="noopener">UT Austin McCombs: BBA resume template and guidelines (PDF)</a></li>
+                <li>Your school's career center, which knows what local recruiters expect</li>
+              </ul>
+              <div id="tailor-tips"></div>
+            </div>
+          </details>
         </fieldset>
 
         <fieldset>
-          <legend>Resources you get through your school</legend>
+          <legend>Resources available to you</legend>
           <div class="chips" id="resources"></div>
           <label class="mt">Anything else?<input name="otherResources" placeholder="Career center, alumni database, club mentors..."></label>
         </fieldset>

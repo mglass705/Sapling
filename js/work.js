@@ -18,6 +18,7 @@
     'interview-case': { label: 'Interview cases', one: 'Interview case', asks: ['Walk me through how you approached the case.', 'What would you do differently?'] },
     'club-role': { label: 'Club roles', one: 'Club role', asks: ['Tell me about a leadership role.', 'Tell me about a time you took initiative.'] },
     'project': { label: 'Projects and events', one: 'Project or event', asks: ['Tell me about something you built or organized.', 'Why are you interested in finance?'] },
+    'resume': { label: 'Resumes', one: 'Resume', asks: ['Walk me through your resume.', 'Tell me about yourself.'] },
     'source': { label: 'Sources I use', one: 'Source', asks: ['What do you read to stay current?'] }
   };
 
@@ -64,7 +65,9 @@
     $('items').innerHTML = list.map((it) => {
       const t = TYPES[it.type] || TYPES.project;
       const files = (it.files || []).map((f) => `<li><button type="button" class="link-btn" data-file="${esc(f.id)}" data-name="${esc(f.name)}">${esc(f.name)}</button> <span class="muted small">${fmtSize(f.size)}</span></li>`).join('');
-      const body = it.type === 'source'
+      const body = it.type === 'resume'
+        ? `<p class="small muted">Your latest resume, kept with your work. Check it from your profile.</p>`
+        : it.type === 'source'
         ? `<p>${esc(it.whatIDid) || '<span class="muted">Add how you use it.</span>'}</p>`
         : `<details class="outline"><summary>Talking outline</summary><dl>${outline(it).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
            <p class="small muted">Good for questions like:</p><ul class="small">${t.asks.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></details>
@@ -146,6 +149,7 @@
   }
 
   function init() {
+    Sapling.noEnterSubmit($('work-form'));
     $('type-select').innerHTML = Object.entries(TYPES).map(([k, t]) => `<option value="${k}">${esc(t.one)}</option>`).join('');
     render();
     $('add').addEventListener('click', () => openForm(null));

@@ -228,3 +228,17 @@ button.chip { font: inherit; font-size: 15px; }
 @media (prefers-reduced-motion: reduce) {
   .grow-line, .sprout, .grow-in, .grow-row, .shelf-tile.on.grow-in { animation: none; stroke-dashoffset: 0; }
 }
+
+/* Profile form, round 2 */
+.form-h { font-size: 22px; margin: 0 0 16px; }
+.hint { font-weight: 400; color: var(--muted); font-size: 15px; margin-left: 6px; }
+.form textarea[name="experience"] { width: 100%; }
+.upload { display: grid; gap: 8px; padding: 16px; border: 2px dashed #b9d3c3; border-radius: 12px; background: var(--accent-soft); margin-bottom: 12px; }
+.upload input[type=file] { font: inherit; font-size: 15px; }
+.chip.solo { display: inline-flex; margin: 4px 0 14px; }
+.check-head { font-weight: 700; margin: 4px 0 10px; display: flex; align-items: center; gap: 10px; }
+.chip.check { border-radius: 12px; align-items: flex-start; line-height: 1.4; padding: 10px 14px; }
+.chip.check input { margin-top: 4px; }
+.auto { margin-left: auto; padding-left: 10px; font-size: 12px; font-weight: 700; color: var(--accent-dark); white-space: nowrap; }
+.tailor ul { margin: 6px 0 12px; padding-left: 20px; }
+.tailor p { margin: 8px 0; }

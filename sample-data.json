@@ -5,20 +5,39 @@
   "gradYear": "2029",
   "major": "Finance",
   "hometown": "Seattle, WA",
-  "calls": 6,
   "sectors": "Healthcare, Financial institutions",
   "paths": [
    "Investment banking",
    "Wealth management"
   ],
-  "stage": "interviewing",
-  "resume": "yes",
   "resources": [
    "FactSet",
    "Wall Street Journal",
-   "IBISWorld"
+   "IBISWorld",
+   "LinkedIn",
+   "Your school's job platform"
   ],
-  "otherResources": "Career center"
+  "otherResources": "Career center",
+  "stages": [
+   "networking",
+   "applying",
+   "interviewing"
+  ],
+  "places": [
+   "Seattle, WA",
+   "New York, NY"
+  ],
+  "otherPlaces": "",
+  "otherPaths": "",
+  "experience": "Sector Analyst, Investment Club, Fall 2026\nCase competition team, Finance Club, Fall 2025",
+  "resumeChecks": [
+   "onePage",
+   "eduFirst",
+   "verbs",
+   "skills",
+   "pdf"
+  ],
+  "noResume": false
  },
  "contacts": [
   {

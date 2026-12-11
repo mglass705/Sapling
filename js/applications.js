@@ -120,6 +120,7 @@
   }
 
   function init() {
+    Sapling.noEnterSubmit($('app-form'));
     $('status-select').innerHTML = STATUSES.map((s) => `<option>${esc(s)}</option>`).join('');
     render();
     $('add').addEventListener('click', () => openForm(null));

@@ -147,6 +147,11 @@
         <p class="muted">Type or paste anything: who you talked to and what they said, firms you're looking at, what you did this week. Sapling sorts it into your contacts, applications and experience, and you check everything before it's added.</p>
         <label class="sr-only" for="dump-text">Your brain dump</label>
         <textarea id="dump-text" rows="5" placeholder="Had coffee with Jordan Lee from Cascade Partners yesterday. She said to apply before Jan 15 and to send her my resume. Also started as treasurer of the finance club, mostly running the budget and planning speaker events..."></textarea>
+        <div class="dump-files">
+          <label class="btn ghost small file-btn" id="dump-attach">Attach files<input type="file" id="dump-file" multiple accept=".pdf,.txt,.md,.csv,application/pdf,text/plain"></label>
+          <span class="muted small">PDFs or text files, like someone's LinkedIn profile saved as a PDF. Sapling reads the words in your browser; the file itself isn't uploaded.</span>
+          <ul class="dump-chips" id="dump-chips"></ul>
+        </div>
         <div class="row mt"><button class="btn" id="dump-go" type="button">Sort it into Sapling</button><span class="muted small" id="dump-status" role="status"></span></div>
         <div id="dump-review" hidden></div>
       </section>

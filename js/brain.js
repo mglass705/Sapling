@@ -171,7 +171,8 @@
       if (c.lastTalked) rows.push(['Last talked', c.lastTalked]);
       if (c.nextStep) rows.push(['Next step', c.nextStep + (c.nextDate ? ` (${c.nextDate})` : '')]);
       if (c.notes) rows.push(['Notes', c.notes.length > 160 ? c.notes.slice(0, 157) + '...' : c.notes]);
-      if (!sample) links = `<a href="contacts.html#edit=${esc(c.id)}">Open in Contacts</a>${c.status === 'talked' || c.status === 'ongoing' ? ` <a href="contacts.html#plan=${esc(c.id)}">Plan follow-up</a>` : ''}`;
+      const profile = /^https?:\/\//i.test(c.linkedin || '') ? ` <a href="${esc(c.linkedin)}" target="_blank" rel="noopener">${/linkedin\.com/i.test(c.linkedin) ? 'LinkedIn' : 'Profile'} ↗</a>` : '';
+      links = (sample ? '' : `<a href="contacts.html#edit=${esc(c.id)}">Open in Contacts</a>${c.status === 'talked' || c.status === 'ongoing' ? ` <a href="contacts.html#plan=${esc(c.id)}">Plan follow-up</a>` : ''}`) + profile;
     } else if (n.type === 'firm') {
       const people = n.nb.filter((m) => m.type === 'person');
       rows.push(['People you know', people.length ? String(people.length) : 'None yet']);

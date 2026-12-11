@@ -15,6 +15,31 @@
   const KIND = { job: 'Job or internship', org: 'Club, team or organization', competition: 'Competition', project: 'Project', interview: 'Interview or application task', other: 'Something else' };
   const fmt = (d) => { if (!d) return ''; const t = new Date(d + 'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); };
   let plan = null; // the reviewed list: [{group, item, apply()}]
+  let files = []; // attached files, as text read in this browser: [{name, text, note}]
+  const FILE_CHARS = 7000, TOTAL_CHARS = 14000;
+
+  // Read a PDF's words with pdf.js (already on this page for resumes); text files are read as they are
+  async function readFile(file) {
+    if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
+      const lib = window.pdfjsLib;
+      if (!lib) throw new Error("The PDF reader didn't load. Refresh and try again.");
+      lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const doc = await lib.getDocument({ data: await file.arrayBuffer() }).promise;
+      const pages = [];
+      for (let n = 1; n <= Math.min(doc.numPages, 12); n++) {
+        const content = await (await doc.getPage(n)).getTextContent();
+        pages.push(content.items.map((it) => it.str + (it.hasEOL ? '\n' : ' ')).join('').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n'));
+      }
+      return { text: pages.join('\n').trim(), note: `${doc.numPages} ${doc.numPages === 1 ? 'page' : 'pages'}` };
+    }
+    if (file.size > 2 * 1024 * 1024) throw new Error('is too big to read. Copy the part you need into the box instead.');
+    return { text: (await file.text()).trim(), note: 'text' };
+  }
+
+  function renderFiles() {
+    $('dump-chips').innerHTML = files.map((f, i) => `<li class="dump-chip"><span>${esc(f.name)}</span><span class="muted small">${esc(f.note)}</span>
+      <button type="button" class="link-btn" data-drop="${i}" aria-label="Remove ${esc(f.name)}">Remove</button></li>`).join('');
+  }
 
   function status(msg, bad) {
     $('dump-status').textContent = msg || '';
@@ -29,6 +54,8 @@
     badge.classList.toggle('on', !!ready);
     if (!ready) {
       $('dump-go').disabled = true;
+      $('dump-file').disabled = true;
+      $('dump-attach').classList.add('disabled');
       status("The brain dump needs AI, which isn't switched on for this copy of Sapling yet.");
     }
   });
@@ -46,6 +73,7 @@
         if (c.lastTalked && c.lastTalked !== existing.lastTalked) changes.push(`last talked: ${fmt(c.lastTalked)}`);
         if (c.nextStep) changes.push(`next step: ${c.nextStep}${c.nextDate ? ' (' + fmt(c.nextDate) + ')' : ''}`);
         if (c.notes) changes.push('adds notes');
+        if (c.linkedin && c.linkedin !== existing.linkedin) changes.push('adds profile link');
         ['firm', 'role', 'location', 'industry'].forEach((k) => { if (c[k] && !existing[k]) changes.push(`${k}: ${c[k]}`); });
         if (!changes.length) return;
         rows.push({ group: 'Updates to people you know', title: existing.name, detail: changes.join(' · '), notes: c.notes,
@@ -55,13 +83,14 @@
             if (c.nextStep) { existing.nextStep = c.nextStep; existing.nextDate = c.nextDate || ''; }
             if (c.notes) existing.notes = (existing.notes ? existing.notes.trim() + '\n\n' : '') + `From your brain dump, ${fmt(today())}:\n` + c.notes;
             ['firm', 'role', 'location', 'industry', 'connection', 'introducedBy'].forEach((k) => { if (c[k] && !existing[k]) existing[k] = c[k]; });
+            if (c.linkedin) existing.linkedin = c.linkedin;
             return 'updated';
           } });
       } else if (c.name) {
-        rows.push({ group: 'New people', title: c.name, detail: [[c.role, c.firm].filter(Boolean).join(' at '), STATUS[c.status], c.nextStep && `next: ${c.nextStep}`].filter(Boolean).join(' · '), notes: c.notes,
+        rows.push({ group: 'New people', title: c.name, detail: [[c.role, c.firm].filter(Boolean).join(' at '), STATUS[c.status], c.nextStep && `next: ${c.nextStep}`, c.linkedin && 'profile link'].filter(Boolean).join(' · '), notes: c.notes,
           apply: () => {
             data.contacts.push({ id: uid('c'), name: c.name, firm: c.firm, industry: c.industry || 'Other', role: c.role, location: c.location, connection: c.connection,
-              introducedBy: c.introducedBy, status: c.status || 'talked', lastTalked: c.lastTalked, nextStep: c.nextStep, nextDate: c.nextDate, linkedin: '', notes: c.notes });
+              introducedBy: c.introducedBy, status: c.status || 'talked', lastTalked: c.lastTalked, nextStep: c.nextStep, nextDate: c.nextDate, linkedin: c.linkedin || '', notes: c.notes });
             return 'person';
           } });
       }
@@ -118,11 +147,21 @@
   }
 
   $('dump-go').addEventListener('click', async () => {
-    const text = $('dump-text').value.trim();
-    if (text.length < 10) { status('Write a little more first.', true); return; }
+    const typed = $('dump-text').value.trim();
+    if (typed.length < 10 && !files.length) { status('Write a little more first, or attach a file.', true); return; }
+    let room = TOTAL_CHARS - typed.length - 200;
+    const parts = [typed];
+    let cut = false;
+    files.forEach((f) => {
+      const take = Math.max(0, Math.min(f.text.length, FILE_CHARS, room));
+      if (take < f.text.length) cut = true;
+      if (take > 0) parts.push(`--- From the file "${f.name}" ---\n${f.text.slice(0, take)}`);
+      room -= take;
+    });
+    const text = parts.filter(Boolean).join('\n\n');
     const data = Sapling.load();
     $('dump-go').disabled = true;
-    status('Reading it...');
+    status(cut ? 'Reading it... (some long files were shortened to fit)' : 'Reading it...');
     try {
       const r = await fetch('/api/dump', {
         method: 'POST',
@@ -154,8 +193,32 @@
       n('appUpdated', 'application updated', 'applications updated'), n('work', 'experience', 'experiences')].filter(Boolean);
     $('dump-review').hidden = true;
     $('dump-text').value = '';
+    files = [];
+    renderFiles();
     plan = null;
     status(said.length ? `Added: ${said.join(', ')}.` : 'Nothing was checked, so nothing changed.');
     window.dispatchEvent(new Event('sapling:changed'));
+  });
+  $('dump-file').addEventListener('change', async (e) => {
+    const picked = [...e.target.files];
+    e.target.value = '';
+    for (const file of picked) {
+      status(`Reading ${file.name}...`);
+      try {
+        const { text, note } = await readFile(file);
+        if (!text) { status(`${file.name} has no words Sapling can read. It may be a scanned picture of a page.`, true); continue; }
+        files.push({ name: file.name, text, note });
+        renderFiles();
+        status('');
+      } catch (err) {
+        status(`Couldn't read ${file.name}. ${err.message || ''}`.trim(), true);
+      }
+    }
+  });
+  $('dump-chips').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-drop]');
+    if (!b) return;
+    files.splice(Number(b.dataset.drop), 1);
+    renderFiles();
   });
 })();

@@ -97,7 +97,8 @@
       const count = Object.values(firms).reduce((n, a) => n + a.length, 0);
       const firmHtml = Object.keys(firms).sort().map((firm) => {
         const rows = firms[firm].sort((a, b) => rank(a.role) - rank(b.role) || a.name.localeCompare(b.name)).map((c) => {
-          const name = c.linkedin ? `<a href="${esc(c.linkedin)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name);
+          const profile = /^https?:\/\//i.test(c.linkedin || '') ? ` <a class="profile-link" href="${esc(c.linkedin)}" target="_blank" rel="noopener" aria-label="${esc(c.name)}'s profile">${/linkedin\.com/i.test(c.linkedin) ? 'LinkedIn' : 'Profile'} ↗</a>` : '';
+          const name = `<strong class="c-name">${esc(c.name)}</strong>${profile}`;
           const next = c.nextStep ? `${esc(c.nextStep)}${c.nextDate ? `<br><span class="${isDue(c) ? 'due' : 'muted'} small">${isDue(c) ? 'Due ' : ''}${esc(fmtDate(c.nextDate))}</span>` : ''}` : '<span class="muted">None</span>';
           return `<tr class="grow-row">
             <td data-label="Name">${name}${c.introducedBy ? `<br><span class="muted small">via ${esc(c.introducedBy)}</span>` : ''}</td>

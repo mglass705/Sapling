@@ -86,6 +86,8 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 - [built] Brain dump in the Lobby: type or paste anything (who you talked to, what they said, what you applied to, what you did) and AI sorts it into new people, updates to people you know, applications and experience. You check every item before it's added.
 - [built] The server only answers AI requests from Sapling's own pages and limits how many each visitor can make, so nobody else can run up the AI bill. The Lobby shows whether AI is on.
 - [changed] The AI now runs on Cloudflare's own free models (Workers AI), so it works with no API key and no card. The free plan has a daily allowance and simply pauses until the next day if it runs out; it can't charge anything. If an Anthropic key is ever added, Sapling uses Claude instead.
+- [built] Brain dump takes files: attach a PDF (like someone's LinkedIn profile saved as a PDF) or a text file. Sapling reads the words in your browser and sends only the words to the AI, which turns a profile into a new contact with their role, firm, background notes and profile link.
+- [changed] Each person's profile link (LinkedIn or any other) now shows as a button in Contacts and on the Network map.
 
 ## Who made what
 **I decided:**

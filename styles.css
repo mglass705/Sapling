@@ -489,3 +489,10 @@ body.full .site-foot { display: none; }
 .dump-item:has(input:checked) { border-color: var(--accent-line); background: var(--accent-soft); }
 .dump-item input { margin-top: 5px; accent-color: var(--accent); }
 .dump-notes { display: block; white-space: pre-wrap; font-size: 14px; color: var(--muted); margin-top: 4px; }
+.dump-files { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; }
+.dump-chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.dump-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--accent-line); background: var(--accent-soft); border-radius: 999px; font-size: 14px; }
+.file-btn.disabled { opacity: .45; pointer-events: none; }
+.c-name { font-weight: 600; }
+.profile-link { display: inline-block; font-size: 12px; font-weight: 700; text-decoration: none; color: var(--accent-text); background: var(--accent-soft); border-radius: 999px; padding: 1px 8px; margin-left: 4px; vertical-align: 1px; }
+.profile-link:hover { background: var(--accent); color: var(--accent-ink); }

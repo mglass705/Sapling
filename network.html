@@ -11,14 +11,16 @@
   <meta charset="utf-8">
   <meta name="author" content="Matthew Glass">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#050907">
   <title>Network map | Sapling</title>
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <script src="js/store.js" defer></script>
-  <script src="js/network.js" defer></script>
+  <script src="js/web.js" defer></script>
   <script src="js/brain.js" defer></script>
 </head>
-<body>
+<body class="full">
   <header class="site-head">
     <div class="wrap">
       <a class="brand" href="index.html"><img src="img/logo.svg" alt="">Sapling</a>
@@ -33,66 +35,33 @@
     </div>
   </header>
 
-  <main class="wrap">
-    <div class="lobby-head">
-      <div>
-        <p class="kicker">Your canopy</p>
-        <h1>Network map</h1>
-        <p class="muted">Lines show who introduced you to whom, and which firms people work at. Click anyone to see how you're connected, or drag them to rearrange your map. Switch to Brain to see everything in Sapling as one 3D web.</p>
-      </div>
+  <main class="stage">
+    <h1 class="sr-only">Network map</h1>
+    <canvas id="brain-canvas" tabindex="0" role="img" aria-label="A 3D web of everyone and everything in your Sapling. Drag or use the arrow keys to spin it, plus and minus to zoom, and the search box to pick something."></canvas>
+
+    <div class="brain-hud brain-legend">
+      <p class="kicker">Your canopy</p>
+      <p class="brain-stats" id="brain-stats"></p>
+      <label class="brain-search-label">Find someone or something
+        <input id="brain-search" list="brain-names" placeholder="Name, firm, city..." autocomplete="off">
+      </label>
+      <datalist id="brain-names"></datalist>
+      <details id="brain-filter" class="brain-filter">
+        <summary>Show or hide</summary>
+        <div id="brain-types" class="brain-types"></div>
+      </details>
     </div>
 
-    <div class="view-switch" role="tablist" aria-label="How to show your network">
-      <button type="button" role="tab" id="tab-map" aria-controls="map-view" aria-selected="true">Map</button>
-      <button type="button" role="tab" id="tab-brain" aria-controls="brain-view" aria-selected="false">Brain <span class="new-tag">3D</span></button>
+    <div class="brain-hud brain-tools" role="toolbar" aria-label="Network map controls">
+      <button type="button" id="brain-zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="brain-zoom-out" aria-label="Zoom out">&minus;</button>
+      <button type="button" id="brain-spin" aria-pressed="true">Spin</button>
+      <button type="button" id="brain-names-btn" aria-pressed="false">Names</button>
+      <button type="button" id="brain-reset">Reset</button>
     </div>
 
-    <section id="map-view" role="tabpanel" aria-labelledby="tab-map">
-
-    <div class="panel filters net-filters">
-      <label>Industry<select id="f-industry"></select></label>
-      <label class="check"><input type="checkbox" id="show-reach"> Show people to reach out to</label>
-      <button type="button" class="btn ghost small" id="reset-layout" hidden>Reset layout</button>
-      <div class="legend" aria-label="Legend">
-        <span><i class="dot you"></i>You</span>
-        <span><i class="dot ongoing"></i>Ongoing</span>
-        <span><i class="dot talked"></i>Talked</span>
-        <span><i class="dot reach"></i>To reach out</span>
-        <span><i class="sq"></i>Firm</span>
-      </div>
-    </div>
-
-    <div class="net-layout">
-      <div class="panel net-canvas"><svg id="map" role="img" aria-label="Map of your network"></svg></div>
-      <aside class="panel net-side" id="side" aria-live="polite">
-        <h2>Click a person</h2>
-        <p class="muted">You'll see how you met them, the chain of introductions back to you, and who else you know at their firm.</p>
-      </aside>
-    </div>
-    </section>
-
-    <section id="brain-view" role="tabpanel" aria-labelledby="tab-brain" hidden>
-      <div class="brain">
-        <canvas id="brain-canvas" tabindex="0" role="img" aria-label="A 3D web of everyone and everything in your Sapling. Drag or use the arrow keys to spin it, and use the search or the list beside it to pick something."></canvas>
-        <div class="brain-hud brain-legend">
-          <p class="brain-stats" id="brain-stats"></p>
-          <label class="brain-search-label">Find someone or something
-            <input id="brain-search" list="brain-names" placeholder="Name, firm, city..." autocomplete="off">
-          </label>
-          <datalist id="brain-names"></datalist>
-          <div id="brain-types" class="brain-types"></div>
-        </div>
-        <div class="brain-hud brain-tools" role="toolbar" aria-label="Brain view controls">
-          <button type="button" id="brain-zoom-in" aria-label="Zoom in">+</button>
-          <button type="button" id="brain-zoom-out" aria-label="Zoom out">&minus;</button>
-          <button type="button" id="brain-spin" aria-pressed="true">Spin</button>
-          <button type="button" id="brain-names-btn" aria-pressed="false">Names</button>
-          <button type="button" id="brain-reset">Reset</button>
-        </div>
-        <aside class="brain-hud brain-card" id="brain-card" aria-live="polite"></aside>
-      </div>
-      <p class="small muted mt">Inspired by the 3D knowledge graph in <a href="https://github.com/Hastur-HP/The-Brain" target="_blank" rel="noopener">The Brain</a>. Drawn in your browser from your own data; nothing is sent anywhere.</p>
-    </section>
+    <aside class="brain-hud brain-card" id="brain-card" aria-live="polite"></aside>
+    <p class="stage-credit">Inspired by <a href="https://github.com/Hastur-HP/The-Brain" target="_blank" rel="noopener">The Brain</a>. Drawn in your browser from your own data.</p>
   </main>
 
   <footer class="site-foot">

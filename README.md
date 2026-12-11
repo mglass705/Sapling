@@ -54,7 +54,7 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 - [changed] Sectors are now checkboxes, so the roundup searches each one cleanly.
 - [changed] Firms only show up in the roundup once you've landed an interview there. Before that, the Applications page shows how far along you are and helps with a cover letter angle: a problem the team has and how you'd help.
 - [built] A 5-step progress bar on every application (Researching, Applied, Interviewing, Final round, Offer).
-- [built] Drag people around the network map. Connections stay put, the layout is remembered, and "Reset layout" puts it back.
+- [built] Drag people around the network map. Connections stay put, the layout is remembered, and "Reset layout" puts it back. (Later replaced by the 3D web, which you spin instead.)
 - [built] "Tidy my notes" sorts messy call notes into what you talked about, advice, people mentioned, and next steps. You see it first and choose whether to use it. It can use AI if an API key is added; otherwise it uses built-in rules.
 
 **Claude's own walk-through as a first-time visitor (Dec 11):**
@@ -69,6 +69,12 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 - [built] A "Brain" tab on the Network map: everything in Sapling (people, firms, industries, cities, clubs, my work, applications) as one glowing 3D web you can spin, zoom, search and click. Clicking anything shows its details and connections, with links to open it.
 - The look is inspired by the 3D knowledge graph in [The Brain](https://github.com/Hastur-HP/The-Brain) (MIT license). Sapling's version is written from scratch on a plain canvas, with no libraries and no WebGL, so it runs on phones and sends nothing anywhere.
 - [changed] The demo now has 26 made-up contacts so its web isn't sparse.
+
+**The whole site goes immersive (Dec 11, my call):**
+- [changed] The Brain is now the entire Network tab, full screen, instead of a box inside a page. The old flat map is gone.
+- [built] Every page sits in one dark space with your own web glowing and turning slowly behind it. It keeps the same angle from page to page, and moving between pages fades smoothly, so the site feels like one place instead of separate pages.
+- [built] A full-screen opening on the home page with the web behind the Sapling name.
+- [changed] Glass panels, a floating menu, a brighter logo, and on the Network tab the person you pick tells you the chain of introductions that led to them.
 
 ## Who made what
 **I decided:**

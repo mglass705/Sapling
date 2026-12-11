@@ -11,14 +11,19 @@
   <meta charset="utf-8">
   <meta name="author" content="Matthew Glass">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#050907">
   <title>Lobby | Sapling</title>
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <script src="js/store.js" defer></script>
+  <script src="js/web.js" defer></script>
+  <script src="js/backdrop.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
+  <canvas id="backdrop" aria-hidden="true"></canvas>
   <header class="site-head">
     <div class="wrap">
       <a class="brand" href="index.html"><img src="img/logo.svg" alt="">Sapling</a>

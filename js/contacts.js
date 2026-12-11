@@ -110,7 +110,7 @@
           </tr>`;
         }).join('');
         return `<div class="firm"><h3>${esc(firm)}</h3>
-          <table class="contacts"><thead><tr><th>Name</th><th>Role</th><th>Connection</th><th>Status</th><th>Last talked</th><th>Next step</th><th><span class="sr-only">Edit</span></th></tr></thead>
+          <table class="contacts"><colgroup><col class="c-name"><col class="c-role"><col class="c-conn"><col class="c-status"><col class="c-last"><col class="c-next"><col class="c-act"></colgroup><thead><tr><th>Name</th><th>Role</th><th>Connection</th><th>Status</th><th>Last talked</th><th>Next step</th><th><span class="sr-only">Edit</span></th></tr></thead>
           <tbody>${rows}</tbody></table></div>`;
       }).join('');
       return `<section class="panel industry grow-in"><h2>${esc(ind)} <span class="count">${count}</span></h2>${firmHtml}</section>`;

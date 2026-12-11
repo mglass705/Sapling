@@ -72,9 +72,14 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 
 **The whole site goes immersive (Dec 11, my call):**
 - [changed] The Brain is now the entire Network tab, full screen, instead of a box inside a page. The old flat map is gone.
-- [built] Every page sits in one dark space with your own web glowing and turning slowly behind it. It keeps the same angle from page to page, and moving between pages fades smoothly, so the site feels like one place instead of separate pages.
+- [built] Every page sits in one dark space, and moving between pages fades smoothly, so the site feels like one place instead of separate pages. (For a few hours the 3D web also floated behind every page; Matthew preferred it only on the map.)
 - [built] A full-screen opening on the home page with the web behind the Sapling name.
 - [changed] Glass panels, a floating menu, a brighter logo, and on the Network tab the person you pick tells you the chain of introductions that led to them.
+
+**Matthew's feedback on the redesign (Dec 11):**
+- [changed] The glowing 3D web now lives only on the Network map. The other pages keep the glass look without it, and the home page has a soft moving glow instead.
+- [fixed] Contacts: every firm's table now uses the same column widths, so columns line up down the whole page, and the buttons stay in their own column.
+- [built] Light, Dark, and System themes, switched from the menu and remembered in your browser. Dark is the default. The Network map stays dark in every theme, since its web is made to glow.
 
 ## Who made what
 **I decided:**

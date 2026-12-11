@@ -20,6 +20,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <script src="js/store.js" defer></script>
   <script src="js/app.js" defer></script>
+  <script src="js/dump.js" defer></script>
 </head>
 <body>
   <header class="site-head">
@@ -140,6 +141,15 @@
         <div class="shelf" id="shelf" role="tablist" aria-label="Sapling sections"></div>
         <div class="spotlight" id="spotlight" role="tabpanel" aria-live="polite"></div>
       </div>
+
+      <section class="panel dump" id="dump-panel" aria-labelledby="dump-title">
+        <div class="work-top"><h2 id="dump-title">Brain dump</h2><span class="ai-badge" id="ai-badge" hidden></span></div>
+        <p class="muted">Type or paste anything: who you talked to and what they said, firms you're looking at, what you did this week. Sapling sorts it into your contacts, applications and experience, and you check everything before it's added.</p>
+        <label class="sr-only" for="dump-text">Your brain dump</label>
+        <textarea id="dump-text" rows="5" placeholder="Had coffee with Jordan Lee from Cascade Partners yesterday. She said to apply before Jan 15 and to send her my resume. Also started as treasurer of the finance club, mostly running the budget and planning speaker events..."></textarea>
+        <div class="row mt"><button class="btn" id="dump-go" type="button">Sort it into Sapling</button><span class="muted small" id="dump-status" role="status"></span></div>
+        <div id="dump-review" hidden></div>
+      </section>
 
       <div class="grid-2">
         <section class="panel" id="next-panel">

@@ -81,6 +81,11 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 - [fixed] Contacts: every firm's table now uses the same column widths, so columns line up down the whole page, and the buttons stay in their own column.
 - [built] Light, Dark, and System themes, switched from the menu and remembered in your browser. Dark is the default. The Network map stays dark in every theme, since its web is made to glow.
 
+**More of Matthew's ideas (Dec 11):**
+- [changed] My work is now about roles and responsibilities, in plain words any student knows (job or internship, club or team, competition, project, interview task). No more finance-club categories or counts. The filters come from the places you've actually been, so the page fits anyone at any school. Older items move over on their own.
+- [built] Brain dump in the Lobby: type or paste anything (who you talked to, what they said, what you applied to, what you did) and AI sorts it into new people, updates to people you know, applications and experience. You check every item before it's added.
+- [built] The server only answers AI requests from Sapling's own pages and limits how many each visitor can make, so nobody else can run up the AI bill. The Lobby shows whether AI is on.
+
 ## Who made what
 **I decided:**
 - The problem, and the name Sapling.

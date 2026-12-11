@@ -3,7 +3,12 @@
   - /api/news?q=...  This week's headlines for a topic. Asks Google News, GDELT and Bing News
     at the same time, keeps only stories from the last 10 days, removes duplicates, newest first.
   - /api/tidy        (POST) Turns a contact's rough call notes into clean, organized notes with AI.
-    Works only after an Anthropic API key is saved in Cloudflare as the secret ANTHROPIC_API_KEY.
+  - /api/dump        (POST) Brain dump: reads anything a student types or pastes and sorts it into
+    Sapling (people, updates to people, applications, experience). The student reviews it first.
+  - /api/ai          (GET)  Whether AI is switched on, so the site can say so before anyone types.
+  The AI parts work only after an Anthropic API key is saved in Cloudflare as the secret
+  ANTHROPIC_API_KEY. They only answer this site's own pages, and each visitor gets a limited
+  number of AI requests, so the key can't be run up by someone else.
   Everything else is served as the static site.
   Author: Matthew Glass (mglass2). Written by Claude Code (AI) at Matthew's direction.
 */
@@ -93,8 +98,44 @@ async function news(url) {
   return json(body, items.length ? 200 : 502, items.length ? { 'Cache-Control': 'public, max-age=1800' } : {});
 }
 
+// ---------- AI (Claude) ----------
+const MODEL = (env) => env.SAPLING_MODEL || 'claude-haiku-5-5';
+const hits = new Map(); // visitor -> recent AI request times (kept per server instance; a light brake, not a wall)
+function guard(request) {
+  const url = new URL(request.url);
+  const origin = request.headers.get('Origin');
+  if (!origin || origin !== url.origin) return json({ error: 'This only works from Sapling itself.' }, 403);
+  const who = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const now = Date.now();
+  const recent = (hits.get(who) || []).filter((t) => now - t < 10 * 60 * 1000);
+  if (recent.length >= 25) return json({ error: 'Too many AI requests in a short time. Try again in a few minutes.' }, 429);
+  recent.push(now);
+  hits.set(who, recent);
+  if (hits.size > 5000) hits.clear();
+  return null;
+}
+async function claude(env, prompt, maxTokens) {
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({ model: MODEL(env), max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] })
+  });
+  if (!r.ok) {
+    const why = r.status === 401 ? 'The AI key is wrong or was removed.'
+      : r.status === 404 ? 'The AI model name is wrong.'
+      : r.status === 429 || r.status === 529 ? 'The AI is busy right now. Try again in a minute.'
+      : r.status >= 400 && r.status < 500 ? 'The AI account turned this down. It may be out of credit or at its spending limit.'
+      : 'The AI service did not answer.';
+    throw Object.assign(new Error(why), { status: 502 });
+  }
+  const j = await r.json();
+  return (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim();
+}
+
 async function tidy(request, env) {
   if (!env.ANTHROPIC_API_KEY) return json({ error: 'AI is not set up yet.' }, 501);
+  const blocked = guard(request);
+  if (blocked) return blocked;
   let input;
   try { input = await request.json(); } catch (e) { return json({ error: 'Send JSON.' }, 400); }
   const notes = String(input.notes || '').slice(0, 6000);
@@ -112,15 +153,75 @@ Plain wording, no em dashes, no buzzwords. Reply with only the notes.
 
 Notes:
 ${notes}`;
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: env.SAPLING_MODEL || 'claude-haiku-5-5', max_tokens: 800, messages: [{ role: 'user', content: prompt }] })
-  });
-  if (!r.ok) return json({ error: 'The AI service did not answer.' }, 502);
-  const j = await r.json();
-  const text = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim();
-  return text ? json({ notes: text }) : json({ error: 'Empty answer.' }, 502);
+  try {
+    const text = await claude(env, prompt, 800);
+    return text ? json({ notes: text }) : json({ error: 'Empty answer.' }, 502);
+  } catch (e) { return json({ error: e.message }, e.status || 502); }
+}
+
+// Brain dump: what the AI may send back, and nothing else
+const C_STATUS = ['to-reach', 'reached-out', 'talked', 'ongoing'];
+const A_STATUS = ['Researching', 'Deciding whether to apply', 'Applied', 'Interviewing', 'Final round done', 'Offer', 'Accepted', 'Not selected', 'Declined'];
+const KINDS = ['job', 'org', 'competition', 'project', 'interview', 'other'];
+const str = (v, n) => String(v == null ? '' : v).replace(/\s*\u2014\s*/g, ', ').trim().slice(0, n || 300);
+const day = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '';
+const pick = (v, list, dflt) => list.includes(v) ? v : dflt;
+function cleanDump(raw) {
+  const arr = (v, n) => (Array.isArray(v) ? v : []).slice(0, n);
+  return {
+    contacts: arr(raw.contacts, 30).map((c) => ({
+      match: str(c.match, 80), name: str(c.name, 80), firm: str(c.firm, 120), role: str(c.role, 120), industry: str(c.industry, 60),
+      location: str(c.location, 80), connection: str(c.connection, 80), introducedBy: str(c.introducedBy, 80),
+      status: pick(c.status, C_STATUS, ''), lastTalked: day(c.lastTalked), notes: str(c.notes, 1500), nextStep: str(c.nextStep, 200), nextDate: day(c.nextDate)
+    })).filter((c) => c.name || c.match),
+    applications: arr(raw.applications, 20).map((a) => ({
+      match: str(a.match, 120), firm: str(a.firm, 120), role: str(a.role, 120), location: str(a.location, 80), status: pick(a.status, A_STATUS, ''),
+      deadline: day(a.deadline), date: day(a.date), nextStep: str(a.nextStep, 200), nextDate: day(a.nextDate), notes: str(a.notes, 1000)
+    })).filter((a) => a.firm || a.match),
+    experiences: arr(raw.experiences, 20).map((x) => ({
+      type: pick(x.kind || x.type, KINDS, 'other'), myRole: str(x.role || x.myRole, 120), org: str(x.org, 120), date: str(x.date, 60),
+      duties: arr(x.duties, 8).map((d) => str(d, 200)).filter(Boolean).join('\n'), whatIDid: str(x.whatIDid, 600), result: str(x.result, 400),
+      skills: str(x.skills, 200), title: str(x.title, 120)
+    })).filter((x) => x.myRole || x.title)
+  };
+}
+
+async function dump(request, env) {
+  if (!env.ANTHROPIC_API_KEY) return json({ error: 'AI is not set up yet.' }, 501);
+  const blocked = guard(request);
+  if (blocked) return blocked;
+  let input;
+  try { input = await request.json(); } catch (e) { return json({ error: 'Send JSON.' }, 400); }
+  const text = String(input.text || '').slice(0, 8000);
+  if (text.trim().length < 10) return json({ error: 'Write a little more first.' }, 400);
+  const people = (Array.isArray(input.people) ? input.people : []).slice(0, 300).map((p) => `${str(p.name, 60)}${p.firm ? ' (' + str(p.firm, 60) + ')' : ''}`).join('; ');
+  const firms = (Array.isArray(input.firms) ? input.firms : []).slice(0, 100).map((f) => str(f, 60)).join('; ');
+  const today = day(input.today) || new Date().toISOString().slice(0, 10);
+  const prompt = `You help a college student keep their internship recruiting organized in an app called Sapling.
+Read what the student wrote and pull out only what they actually said. Do not invent people, dates, firms or details.
+Today is ${today}. Turn relative dates ("next Tuesday", "over winter break") into YYYY-MM-DD only when they are clear; otherwise leave the date empty.
+
+People already in Sapling: ${people || 'none yet'}
+Applications already in Sapling: ${firms || 'none yet'}
+
+Return only JSON, no other text, in exactly this shape:
+{
+ "contacts": [{"match": "exact name from the people list if this is someone already there, else empty", "name": "", "firm": "", "role": "", "industry": "", "location": "City, ST", "connection": "how they met, e.g. Alumni, Career fair, Referral", "introducedBy": "", "status": "to-reach | reached-out | talked | ongoing", "lastTalked": "YYYY-MM-DD", "notes": "short notes in the student's own facts, as lines starting with '- '", "nextStep": "", "nextDate": "YYYY-MM-DD"}],
+ "applications": [{"match": "exact firm from the applications list if it is already there, else empty", "firm": "", "role": "", "location": "", "status": "Researching | Deciding whether to apply | Applied | Interviewing | Final round done | Offer | Accepted | Not selected | Declined", "deadline": "YYYY-MM-DD", "date": "YYYY-MM-DD the day they applied", "nextStep": "", "nextDate": "YYYY-MM-DD", "notes": ""}],
+ "experiences": [{"kind": "job | org | competition | project | interview | other", "role": "", "org": "", "date": "", "duties": ["what they were responsible for, one item each"], "whatIDid": "", "result": "", "skills": "", "title": "name of a project or piece of work, if any"}]
+}
+Leave out any section with nothing in it. Use plain words and no em dashes.
+
+What the student wrote:
+${text}`;
+  try {
+    const out = await claude(env, prompt, 2500);
+    const a = out.indexOf('{'), b = out.lastIndexOf('}');
+    if (a < 0 || b < a) return json({ error: "The AI's answer couldn't be read. Try again." }, 502);
+    return json(cleanDump(JSON.parse(out.slice(a, b + 1))));
+  } catch (e) {
+    return json({ error: e instanceof SyntaxError ? "The AI's answer couldn't be read. Try again." : e.message }, e.status || 502);
+  }
 }
 
 export default {
@@ -129,6 +230,8 @@ export default {
     try {
       if (url.pathname === '/api/news' || url.pathname === '/api/news/') return await news(url);
       if (url.pathname === '/api/tidy' && request.method === 'POST') return await tidy(request, env);
+      if (url.pathname === '/api/dump' && request.method === 'POST') return await dump(request, env);
+      if (url.pathname === '/api/ai') return json({ ready: !!env.ANTHROPIC_API_KEY });
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found.' }, 404);
     } catch (e) {
       return json({ error: 'Something went wrong on the server.' }, 500);

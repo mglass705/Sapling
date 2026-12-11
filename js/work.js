@@ -1,104 +1,139 @@
 /*
-  work.js: the "My work" library. Stores experience and files, and turns each
-  item into an outline for talking about it in calls and interviews.
+  work.js: the "My work" page. Your experience, role first: where you did it, what you were
+  responsible for, and an outline for talking about it in an interview. The filters come from
+  your own data (the places you've been), so it fits any student at any school.
   Author: Matthew Glass (mglass2). Written by Claude Code (AI) at Matthew's direction.
 */
 (() => {
   const $ = (id) => document.getElementById(id);
   const esc = Sapling.esc;
   let data = Sapling.load();
-  let tab = 'all';
+  let where = 'all';
   let editingId = null;
   const MAX_FILE = 15 * 1024 * 1024;
 
-  const TYPES = {
-    'case-competition': { label: 'Case competitions', one: 'Case competition', asks: ['Tell me about a time you worked on a team.', 'Walk me through a project you are proud of.'] },
-    'stock-pitch': { label: 'Stock pitches', one: 'Stock pitch', asks: ['Pitch me a stock.', 'Walk me through an investment idea and the risks.'] },
-    'sector-report': { label: 'Sector reports', one: 'Sector report', asks: ["What's happening in a sector you follow?", 'How do you stay current on the markets?'] },
-    'interview-case': { label: 'Interview cases', one: 'Interview case', asks: ['Walk me through how you approached the case.', 'What would you do differently?'] },
-    'club-role': { label: 'Club roles', one: 'Club role', asks: ['Tell me about a leadership role.', 'Tell me about a time you took initiative.'] },
-    'project': { label: 'Projects and events', one: 'Project or event', asks: ['Tell me about something you built or organized.', 'Why are you interested in finance?'] },
-    'resume': { label: 'Resumes', one: 'Resume', asks: ['Walk me through your resume.', 'Tell me about yourself.'] },
-    'source': { label: 'Sources I use', one: 'Source', asks: ['What do you read to stay current?'] }
+  // Plain words anyone recognizes. "role first" kinds lead with the role; the rest lead with what it was.
+  const KINDS = {
+    job: { one: 'Job or internship', roleFirst: true, asks: ['Walk me through your experience there.', 'Tell me about a time you had to learn something quickly.'] },
+    org: { one: 'Club, team or organization', roleFirst: true, asks: ['Tell me about a leadership role you have had.', 'Tell me about a time you took initiative.'] },
+    competition: { one: 'Competition', asks: ['Tell me about a time you worked on a team.', 'How did you handle a tight deadline?'] },
+    project: { one: 'Project (class, club or your own)', asks: ["Walk me through a project you're proud of.", 'What would you do differently next time?'] },
+    interview: { one: 'Interview or application task', asks: ['Walk me through how you approached it.', 'What did you learn from it?'] },
+    other: { one: 'Something else', asks: ['Tell me about yourself.', "What's something you've done that isn't on your resume?"] },
+    source: { one: 'Something you read or follow', asks: ['What do you read to stay current?'] },
+    resume: { one: 'Resume', asks: ['Walk me through your resume.'] }
   };
+  // Older Sapling versions used finance-club categories. Map them to the plain ones.
+  const OLD = { 'club-role': 'org', 'case-competition': 'competition', 'stock-pitch': 'project', 'sector-report': 'project', 'interview-case': 'interview' };
 
   const uid = () => 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const fmtSize = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
   const notice = (msg) => { $('notice').textContent = msg; $('notice').hidden = false; };
+  const orgKey = (s) => String(s || '').replace(/\(.*?\)/g, '').trim().toLowerCase();
+  const lines = (s) => String(s || '').split(/\n+/).map((x) => x.replace(/^[-•*]\s*/, '').trim()).filter(Boolean);
+  const isExperience = (i) => i.type !== 'source' && i.type !== 'resume';
+  const kind = (i) => KINDS[i.type] || KINDS.other;
+  const name = (i) => (kind(i).roleFirst ? i.myRole || i.title : i.title || i.myRole) || 'Untitled';
+
+  function migrate() {
+    let changed = false;
+    data.library.forEach((i) => {
+      if (OLD[i.type]) {
+        if (i.type === 'club-role' && i.title) {
+          // The old title was the role ("Director of Marketing"); the old role field was the level ("E-board").
+          const extra = i.myRole && !i.title.toLowerCase().includes(i.myRole.toLowerCase()) ? ` (${i.myRole})` : '';
+          i.myRole = i.title + extra;
+          i.title = '';
+        }
+        // A report or pitch done in a role ("Industrials Sector Leader") reads best role first.
+        i.type = (i.type === 'sector-report' || i.type === 'stock-pitch') && i.myRole ? 'org' : OLD[i.type];
+        changed = true;
+      }
+    });
+    if (changed) Sapling.save(data);
+  }
 
   function renderTabs() {
-    const counts = {};
-    data.library.forEach((i) => { counts[i.type] = (counts[i.type] || 0) + 1; });
-    const list = [['all', 'All', data.library.length]].concat(Object.entries(TYPES).map(([k, t]) => [k, t.label, counts[k] || 0]));
-    $('tabs').innerHTML = list.map(([k, l, n]) =>
-      `<button type="button" role="tab" class="tab${tab === k ? ' on' : ''}" aria-selected="${tab === k}" data-tab="${k}">${esc(l)} <span>${n}</span></button>`).join('');
+    // One filter for each place you've done more than one thing, so the filters fit your own experience
+    const seen = new Map(), count = {};
+    data.library.filter(isExperience).forEach((i) => { const k = orgKey(i.org); if (!k) return; count[k] = (count[k] || 0) + 1; if (!seen.has(k)) seen.set(k, i.org.replace(/\(.*?\)/g, '').trim()); });
+    [...seen.keys()].forEach((k) => { if (count[k] < 2) seen.delete(k); });
+    if (where !== 'all' && !seen.has(where)) where = 'all';
+    if (!seen.size) { $('tabs').innerHTML = ''; return; }
+    const list = [['all', 'Everything']].concat([...seen.entries()]);
+    $('tabs').innerHTML = list.map(([k, l]) =>
+      `<button type="button" role="tab" class="tab${where === k ? ' on' : ''}" aria-selected="${where === k}" data-tab="${esc(k)}">${esc(l)}</button>`).join('');
   }
 
   function outline(it) {
     const rows = [];
-    rows.push(['What it was', [it.title, it.org, it.date].filter(Boolean).join(', ')]);
+    rows.push(['Where and when', [it.org, it.date].filter(Boolean).join(', ') || 'Add where and when']);
     if (it.myRole) rows.push(['My role', it.myRole]);
-    if (it.whatIDid) rows.push(['What I did', it.whatIDid]);
+    if (it.duties) rows.push(['What I was responsible for', lines(it.duties).join('; ')]);
+    if (it.whatIDid) rows.push(['Something I did', it.whatIDid]);
     if (it.result) rows.push(['What came of it', it.result]);
     if (it.skills) rows.push(['What it shows', it.skills]);
     return rows;
   }
 
-  function renderSourcesAnswer() {
-    const sources = data.library.filter((i) => i.type === 'source');
-    const box = $('sources-answer');
-    if (!sources.length || (tab !== 'all' && tab !== 'source')) { box.hidden = true; return; }
-    box.hidden = false;
-    box.innerHTML = `<h2>When someone asks what you read</h2>
-      <p class="muted">Name these, and say how you use each one. Specific beats long.</p>
-      <ul class="answer-list">${sources.map((s) => `<li><strong>${esc(s.title)}</strong>${s.whatIDid ? `: ${esc(s.whatIDid)}` : ''}</li>`).join('')}</ul>`;
+  function card(it) {
+    const k = kind(it);
+    const files = (it.files || []).map((f) => `<li><button type="button" class="link-btn" data-file="${esc(f.id)}" data-name="${esc(f.name)}">${esc(f.name)}</button> <span class="muted small">${fmtSize(f.size)}</span></li>`).join('');
+    const second = k.roleFirst ? it.title : it.myRole && it.title ? it.myRole : '';
+    const duties = lines(it.duties);
+    const missing = [];
+    if (!duties.length && !it.whatIDid) missing.push('what you were responsible for');
+    if (!it.result) missing.push('what came of it');
+    return `<article class="panel work-card grow-in">
+      <div class="work-top"><span class="badge">${esc(k.one)}</span><button class="btn ghost small" type="button" data-edit="${esc(it.id)}" aria-label="Edit ${esc(name(it))}">Edit</button></div>
+      <h3>${esc(name(it))}</h3>
+      <p class="muted small">${esc([second, it.org, it.date].filter(Boolean).join(' · '))}</p>
+      ${duties.length ? `<p class="duty-head">What you were responsible for</p><ul class="duties">${duties.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : it.whatIDid ? `<p>${esc(it.whatIDid)}</p>` : ''}
+      <details class="outline"><summary>How to talk about it</summary><dl>${outline(it).map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
+        <p class="small muted">Good for questions like:</p><ul class="small">${k.asks.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></details>
+      ${missing.length ? `<p class="small hint-line">Add ${missing.join(' and ')} to finish this.</p>` : ''}
+      ${files ? `<ul class="file-list">${files}</ul>` : ''}
+      ${it.link ? `<p class="small"><a href="${esc(it.link)}" target="_blank" rel="noopener">Open link</a></p>` : ''}
+    </article>`;
   }
 
   function render() {
     renderTabs();
-    renderSourcesAnswer();
-    const list = data.library.filter((i) => tab === 'all' || i.type === tab);
-    if (!data.library.length) {
-      $('items').innerHTML = '<div class="panel muted">Nothing here yet. Add a case competition, stock pitch, sector report, or anything else you have done.</div>';
-      return;
-    }
-    $('items').innerHTML = list.map((it) => {
-      const t = TYPES[it.type] || TYPES.project;
-      const files = (it.files || []).map((f) => `<li><button type="button" class="link-btn" data-file="${esc(f.id)}" data-name="${esc(f.name)}">${esc(f.name)}</button> <span class="muted small">${fmtSize(f.size)}</span></li>`).join('');
-      const body = it.type === 'resume'
-        ? `<p class="small muted">Your latest resume, kept with your work. Check it from your profile.</p>`
-        : it.type === 'source'
-        ? `<p>${esc(it.whatIDid) || '<span class="muted">Add how you use it.</span>'}</p>`
-        : `<details class="outline"><summary>Talking outline</summary><dl>${outline(it).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-           <p class="small muted">Good for questions like:</p><ul class="small">${t.asks.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></details>
-           ${!it.whatIDid || !it.result ? '<p class="small due">Add what you did and what came of it to finish this outline.</p>' : ''}`;
-      return `<article class="panel work-card grow-in">
-        <div class="work-top"><span class="badge">${esc(t.one)}</span><button class="btn ghost small" type="button" data-edit="${esc(it.id)}" aria-label="Edit ${esc(it.title)}">Edit</button></div>
-        <h3>${esc(it.title)}</h3>
-        ${it.type !== 'source' ? `<p class="muted small">${esc([it.org, it.date, it.myRole].filter(Boolean).join(' · '))}</p>` : ''}
-        ${body}
-        ${files ? `<ul class="file-list">${files}</ul>` : ''}
-        ${it.link ? `<p class="small"><a href="${esc(it.link)}" target="_blank" rel="noopener">Open link</a></p>` : ''}
-      </article>`;
-    }).join('') || '<div class="panel muted">Nothing in this tab yet.</div>';
+    const exp = data.library.filter(isExperience);
+    const list = exp.filter((i) => where === 'all' || orgKey(i.org) === where);
+    $('items').innerHTML = !exp.length
+      ? '<div class="panel muted">Nothing here yet. Add a job, a role in a club or team, a competition, a project, or anything else you have done.</div>'
+      : list.map(card).join('');
+
+    const sources = data.library.filter((i) => i.type === 'source');
+    $('sources').innerHTML = sources.length
+      ? sources.map((s) => `<li><strong>${esc(s.title)}</strong>${s.whatIDid ? `: ${esc(s.whatIDid)}` : ''} <button type="button" class="link-btn small" data-edit="${esc(s.id)}">Edit</button></li>`).join('')
+      : '<li class="muted">Nothing yet. Add a newsletter, paper, podcast or tool you actually use.</li>';
+
+    const resumes = data.library.filter((i) => i.type === 'resume');
+    $('resumes').hidden = !resumes.length;
+    $('resume-list').innerHTML = resumes.flatMap((r) => (r.files || []).map((f) => `<li><button type="button" class="link-btn" data-file="${esc(f.id)}" data-name="${esc(f.name)}">${esc(f.name)}</button> <span class="muted small">${esc(r.date || '')}</span></li>`)).join('');
   }
 
   function setLabels(type) {
     const src = type === 'source';
     document.querySelectorAll('.hide-source').forEach((el) => { el.hidden = src; });
-    $('title-label').textContent = src ? 'Source name' : 'Title';
-    $('did-label').textContent = src ? 'How you use it' : 'What you did';
+    $('role-label').textContent = src ? 'Name' : 'Your role';
+    $('did-label').textContent = src ? 'How you use it' : 'Something specific you did or made';
+    $('work-form').elements.myRole.placeholder = src ? 'A newsletter, paper, podcast or tool' : 'Treasurer, intern, team member...';
   }
 
-  function openForm(it) {
+  function openForm(it, type) {
     const f = $('work-form');
     f.reset();
     editingId = it ? it.id : null;
-    $('form-title').textContent = it ? `Edit ${it.title}` : 'Add work';
+    $('form-title').textContent = it ? `Edit ${it.type === 'source' ? it.title : name(it)}` : type === 'source' ? 'Add something you read' : 'Add experience';
     $('delete').hidden = !it;
     $('form-error').hidden = true;
-    if (it) ['type', 'title', 'org', 'date', 'myRole', 'link', 'whatIDid', 'result', 'skills'].forEach((k) => { f.elements[k].value = it[k] || ''; });
-    else f.elements.type.value = tab !== 'all' ? tab : 'sector-report';
+    if (it) {
+      ['type', 'title', 'org', 'date', 'myRole', 'link', 'whatIDid', 'result', 'skills', 'duties'].forEach((k) => { if (f.elements[k]) f.elements[k].value = it[k] || ''; });
+      if (it.type === 'source') f.elements.myRole.value = it.title || '';
+    } else f.elements.type.value = type || 'org';
     $('current-files').innerHTML = it && it.files && it.files.length
       ? it.files.map((x) => `<li>${esc(x.name)} <button type="button" class="link-btn danger-text" data-remove="${esc(x.id)}">Remove</button></li>`).join('') : '';
     setLabels(f.elements.type.value);
@@ -111,8 +146,9 @@
     const f = $('work-form');
     const err = $('form-error');
     const it = {};
-    ['type', 'title', 'org', 'date', 'myRole', 'link', 'whatIDid', 'result', 'skills'].forEach((k) => { it[k] = (f.elements[k].value || '').trim(); });
-    if (!it.title) { err.textContent = 'Enter a title first.'; err.hidden = false; f.elements.title.focus(); return; }
+    ['type', 'title', 'org', 'date', 'myRole', 'link', 'whatIDid', 'result', 'skills', 'duties'].forEach((k) => { it[k] = (f.elements[k].value || '').trim(); });
+    if (it.type === 'source') { it.title = it.myRole; it.myRole = ''; }
+    if (!it.myRole && !it.title) { err.textContent = it.type === 'source' ? 'Enter its name first.' : 'Enter your role first.'; err.hidden = false; f.elements.myRole.focus(); return; }
     const picked = [...f.elements.files.files];
     const tooBig = picked.find((x) => x.size > MAX_FILE);
     if (tooBig) { err.textContent = `${tooBig.name} is over 15 MB. Add a link to it instead.`; err.hidden = false; return; }
@@ -132,16 +168,17 @@
     }
     Sapling.save(data);
     f.hidden = true;
-    notice(`Saved ${it.title}.`);
+    if (target.type !== 'source' && where !== 'all' && orgKey(target.org) !== where) where = 'all';
+    notice(`Saved ${target.type === 'source' ? target.title : name(target)}.`);
     render();
   }
 
-  async function download(id, name) {
+  async function download(id, fileName) {
     const blob = await Sapling.getFile(id);
-    if (!blob) { notice(`${name} isn't stored in this browser. Load the backup that has it, or re-add the file.`); return; }
+    if (!blob) { notice(`${fileName} isn't stored in this browser. Load the backup that has it, or re-add the file.`); return; }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = name;
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -149,16 +186,19 @@
   }
 
   function init() {
+    migrate();
     Sapling.noEnterSubmit($('work-form'));
-    $('type-select').innerHTML = Object.entries(TYPES).map(([k, t]) => `<option value="${k}">${esc(t.one)}</option>`).join('');
+    $('type-select').innerHTML = Object.entries(KINDS).filter(([k]) => k !== 'resume').map(([k, t]) => `<option value="${k}">${esc(t.one)}</option>`).join('');
     render();
     $('add').addEventListener('click', () => openForm(null));
+    $('add-source').addEventListener('click', () => openForm(null, 'source'));
     $('cancel').addEventListener('click', () => { $('work-form').hidden = true; });
     $('work-form').addEventListener('submit', saveForm);
     $('work-form').elements.type.addEventListener('change', (e) => setLabels(e.target.value));
-    $('work-form').elements.title.addEventListener('input', () => { $('form-error').hidden = true; });
-    $('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; render(); } });
-    $('items').addEventListener('click', (e) => {
+    $('work-form').elements.myRole.addEventListener('input', () => { $('form-error').hidden = true; });
+    $('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { where = b.dataset.tab; render(); } });
+    document.querySelector('main').addEventListener('click', (e) => {
+      if (e.target.closest('#work-form')) return;
       const ed = e.target.closest('[data-edit]');
       if (ed) openForm(data.library.find((x) => x.id === ed.dataset.edit));
       const fl = e.target.closest('[data-file]');
@@ -176,12 +216,13 @@
     });
     $('delete').addEventListener('click', () => {
       const it = data.library.find((x) => x.id === editingId);
-      if (!it || !confirm(`Delete ${it.title}? This can't be undone.`)) return;
+      const label = it && (it.type === 'source' ? it.title : name(it));
+      if (!it || !confirm(`Delete ${label}? This can't be undone.`)) return;
       (it.files || []).forEach((x) => Sapling.delFile(x.id).catch(() => {}));
       data.library = data.library.filter((x) => x.id !== editingId);
       Sapling.save(data);
       $('work-form').hidden = true;
-      notice(`Deleted ${it.title}.`);
+      notice(`Deleted ${label}.`);
       render();
     });
 

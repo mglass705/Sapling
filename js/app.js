@@ -306,8 +306,9 @@
     } else {
       steps.push({ t: `You've talked to ${talked.length} people. Pick your three strongest relationships and plan a specific follow-up for each.`, go: 'contacts.html', cta: 'Contacts' });
     }
-    const thin = data.library.filter((i) => !['source', 'resume'].includes(i.type) && (!i.whatIDid || !i.result));
-    if (thin.length) steps.push({ t: `Finish the talking outline for ${thin.length === 1 ? thin[0].title : thin.length + ' items in My work'} so you can speak to ${thin.length === 1 ? 'it' : 'them'} without notes.`, go: thin.length === 1 ? `work.html#edit=${thin[0].id}` : 'work.html', cta: 'Finish it' });
+    const thin = data.library.filter((i) => !['source', 'resume'].includes(i.type) && ((!i.whatIDid && !i.duties) || !i.result));
+    const workName = (i) => (['job', 'org', 'club-role'].includes(i.type) ? i.myRole || i.title : i.title || i.myRole) || 'one of your roles';
+    if (thin.length) steps.push({ t: `Add what you were responsible for and what came of it for ${thin.length === 1 ? workName(thin[0]) : thin.length + ' things in My work'}, so you can talk about ${thin.length === 1 ? 'it' : 'them'} without notes.`, go: thin.length === 1 ? `work.html#edit=${thin[0].id}` : 'work.html', cta: 'Finish it' });
     if (stages.includes('applying') && !data.applications.length) steps.push({ t: 'Add each application and its deadline in Applications so nothing slips.', go: 'applications.html#add', cta: 'Add one' });
     if (stages.includes('interviewing')) steps.push({ t: 'Prep for each interview: research the firm, its recent deals, and the questions it tends to ask.', go: 'applications.html', cta: 'Applications' });
     if (stages.includes('waiting')) steps.push({ t: "While you wait: if a firm said when you'd hear back and that date has passed, a short, polite check-in is fine.", go: 'applications.html', cta: 'Applications' });
@@ -351,7 +352,8 @@
     const firms = new Set(talked.map((c) => (c.firm || '').replace(/\(.*?\)/g, '').trim()).filter(Boolean));
     const active = data.applications.filter((a) => !CLOSED.includes(a.status));
     const nextApp = active.find((a) => a.nextStep);
-    const thin = data.library.filter((i) => i.type !== 'source' && (!i.whatIDid || !i.result)).length;
+    const exp = data.library.filter((i) => i.type !== 'source' && i.type !== 'resume');
+    const thin = exp.filter((i) => (!i.whatIDid && !i.duties) || !i.result).length;
     const chain = longestChain();
     return [
       { id: 'next', label: 'Next steps', title: plural(steps.length, 'next step'), body: steps.slice(0, 2).map((x) => esc(x.t)).join('<br><br>') || 'Nothing pressing. Nice work.', action: ['See all', '#next-panel'] },
@@ -359,7 +361,7 @@
       { id: 'contacts', label: 'Contacts', title: plural(data.contacts.length, 'contact'), body: data.contacts.length ? `${talked.length} you've talked to, ${data.contacts.length - talked.length} to reach out to.` : 'Add the people you have met, or import a spreadsheet.', action: ['Open Contacts', 'contacts.html'] },
       { id: 'network', label: 'Network map', title: 'Your network', body: talked.length ? `${plural(talked.length, 'person', 'people')} across ${plural(firms.size, 'firm')}.${chain.length > 2 ? `<br>Longest intro chain: You → ${chain.map(esc).join(' → ')}` : ''}` : 'Your web grows as you talk to people.', action: ['Open your web', 'network.html'] },
       { id: 'applications', label: 'Applications', title: plural(data.applications.length, 'application'), body: data.applications.length ? `${active.length} still open.${nextApp ? `<br>Next: ${esc(nextApp.firm)}, ${esc(nextApp.nextStep)}` : ''}` : 'Track where you applied and what is due.', action: ['Open Applications', 'applications.html'] },
-      { id: 'work', label: 'My work', title: plural(data.library.length, 'item'), body: data.library.length ? (thin ? `${plural(thin, 'talking outline')} to finish.` : 'Every outline is ready.') : 'Add your case comps, pitches, and reports.', action: ['Open My work', 'work.html'] }
+      { id: 'work', label: 'My work', title: exp.length ? plural(exp.length, 'role or project', 'roles and projects') : 'Your experience', body: exp.length ? (thin ? `${thin} still ${thin === 1 ? 'needs' : 'need'} what you were responsible for or what came of it.` : 'Every one is ready to talk about.') : 'Add your jobs, club roles, competitions and projects.', action: ['Open My work', 'work.html'] }
     ];
   }
 
@@ -573,6 +575,8 @@
       renderRoundup(data.profile);
     });
 
+    // The brain dump (dump.js) saves straight to storage, then asks the Lobby to redraw
+    window.addEventListener('sapling:changed', () => { data = Sapling.load(); if (data.profile) renderLobby(); });
     const hash = location.hash;
     if (hash === '#demo') { history.replaceState(null, '', 'app.html'); show(data.profile ? 'lobby' : 'setup'); loadSample(); return; }
     if (hash === '#profile' && data.profile) { history.replaceState(null, '', 'app.html'); $('edit-profile').click(); return; }

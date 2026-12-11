@@ -519,20 +519,21 @@
  "library": [
   {
    "id": "sw1",
-   "type": "sector-report",
-   "title": "Healthcare sector report",
+   "type": "org",
+   "title": "Healthcare industry research",
    "org": "Investment club",
    "date": "Fall 2026",
-   "myRole": "Sector analyst",
+   "myRole": "Healthcare analyst",
    "whatIDid": "Presented two sector trends, a headline event, and a hold case on a holding.",
    "result": "Club voted to keep the position.",
    "skills": "Industry research, presenting",
    "link": "",
-   "files": []
+   "files": [],
+   "duties": "Followed healthcare news and company results each week\nPresented the sector to the club twice a semester\nRecommended whether to keep or sell our healthcare holding"
   },
   {
    "id": "sw2",
-   "type": "stock-pitch",
+   "type": "project",
    "title": "Long pitch on a regional bank",
    "org": "Investment club",
    "date": "Spring 2026",
@@ -541,11 +542,12 @@
    "result": "",
    "skills": "",
    "link": "",
-   "files": []
+   "files": [],
+   "duties": "Led a team of three through the research\nBuilt the valuation and presented the pitch"
   },
   {
    "id": "sw3",
-   "type": "case-competition",
+   "type": "competition",
    "title": "Business school case competition",
    "org": "Finance club",
    "date": "Fall 2025",
@@ -553,6 +555,35 @@
    "whatIDid": "Built the valuation section of our deck.",
    "result": "Placed second of 12 teams.",
    "skills": "Valuation, teamwork",
+   "link": "",
+   "files": [],
+   "duties": "Owned the valuation section of our deck\nPresented our recommendation to the judges"
+  },
+  {
+   "id": "sw6",
+   "type": "job",
+   "title": "",
+   "org": "Campus bookstore",
+   "date": "2025 to now",
+   "myRole": "Sales associate",
+   "duties": "Helped customers and ran the register during rush weeks\nTrained two new hires on opening and closing",
+   "whatIDid": "Suggested a simpler textbook pickup line during the first week of classes.",
+   "result": "Cut wait times on the busiest days, and my manager kept the setup.",
+   "skills": "Customer service, training, problem solving",
+   "link": "",
+   "files": []
+  },
+  {
+   "id": "sw7",
+   "type": "org",
+   "title": "",
+   "org": "Finance club",
+   "date": "Fall 2026",
+   "myRole": "Treasurer",
+   "duties": "Kept track of the club budget\nPlanned two speaker events with alumni",
+   "whatIDid": "Set up a shared sign-up sheet that doubled attendance at our first event.",
+   "result": "",
+   "skills": "Organizing, budgeting",
    "link": "",
    "files": []
   },

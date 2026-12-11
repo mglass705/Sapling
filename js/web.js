@@ -92,7 +92,8 @@ window.SaplingWeb = (() => {
 
     const firmKeys = nodes.filter((n) => n.type === 'firm').map((n) => [n.id.slice(2), n]).filter(([k]) => k.length > 2);
     (data.library || []).filter((i) => !['source', 'resume'].includes(i.type)).forEach((it) => {
-      const w = add('w:' + it.id, 'work', it.title || 'Untitled', { it });
+      const label = (['job', 'org', 'club-role'].includes(it.type) ? it.myRole || it.title : it.title || it.myRole) || 'Untitled';
+      const w = add('w:' + it.id, 'work', label, { it });
       const org = key(it.org);
       const atFirm = org && firmKeys.find(([k]) => org.startsWith(k));
       if (atFirm) { link(w, atFirm[1], 'work'); link(you, w, 'work'); }

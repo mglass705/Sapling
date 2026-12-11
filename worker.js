@@ -6,9 +6,10 @@
   - /api/dump        (POST) Brain dump: reads anything a student types or pastes and sorts it into
     Sapling (people, updates to people, applications, experience). The student reviews it first.
   - /api/ai          (GET)  Whether AI is switched on, so the site can say so before anyone types.
-  The AI parts work only after an Anthropic API key is saved in Cloudflare as the secret
-  ANTHROPIC_API_KEY. They only answer this site's own pages, and each visitor gets a limited
-  number of AI requests, so the key can't be run up by someone else.
+  The AI runs on Cloudflare's own models (Workers AI, the "AI" binding in wrangler.jsonc), which
+  are free up to a daily allowance with no key or card. If an Anthropic key is ever saved as the
+  secret ANTHROPIC_API_KEY, Claude is used instead. Either way the AI only answers this site's own
+  pages, and each visitor gets a limited number of AI requests.
   Everything else is served as the static site.
   Author: Matthew Glass (mglass2). Written by Claude Code (AI) at Matthew's direction.
 */
@@ -114,6 +115,28 @@ function guard(request) {
   if (hits.size > 5000) hits.clear();
   return null;
 }
+// Cloudflare's models, best first. If one isn't available on the free plan, the next is tried.
+const CF_MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct-fp8-fast'];
+const aiProvider = (env) => (env.ANTHROPIC_API_KEY ? 'claude' : env.AI ? 'cloudflare' : null);
+async function askAI(env, prompt, maxTokens) {
+  if (env.ANTHROPIC_API_KEY) return claude(env, prompt, maxTokens);
+  let last;
+  for (const model of CF_MODELS) {
+    try {
+      const out = await env.AI.run(model, { messages: [{ role: 'user', content: prompt }], max_tokens: maxTokens });
+      const text = typeof out === 'string' ? out
+        : typeof (out && out.response) === 'string' ? out.response
+        : out && out.response ? JSON.stringify(out.response)
+        : (out && out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content) || '';
+      if (text.trim()) return text.trim();
+    } catch (e) { last = e; }
+  }
+  const why = /3036|neuron|allocation|daily/i.test(String(last && last.message))
+    ? "Today's free AI allowance is used up. It resets tomorrow."
+    : 'The AI service did not answer. Try again in a minute.';
+  throw Object.assign(new Error(why), { status: 502 });
+}
+
 async function claude(env, prompt, maxTokens) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
@@ -133,7 +156,7 @@ async function claude(env, prompt, maxTokens) {
 }
 
 async function tidy(request, env) {
-  if (!env.ANTHROPIC_API_KEY) return json({ error: 'AI is not set up yet.' }, 501);
+  if (!aiProvider(env)) return json({ error: 'AI is not set up yet.' }, 501);
   const blocked = guard(request);
   if (blocked) return blocked;
   let input;
@@ -154,7 +177,7 @@ Plain wording, no em dashes, no buzzwords. Reply with only the notes.
 Notes:
 ${notes}`;
   try {
-    const text = await claude(env, prompt, 800);
+    const text = await askAI(env, prompt, 800);
     return text ? json({ notes: text }) : json({ error: 'Empty answer.' }, 502);
   } catch (e) { return json({ error: e.message }, e.status || 502); }
 }
@@ -187,7 +210,7 @@ function cleanDump(raw) {
 }
 
 async function dump(request, env) {
-  if (!env.ANTHROPIC_API_KEY) return json({ error: 'AI is not set up yet.' }, 501);
+  if (!aiProvider(env)) return json({ error: 'AI is not set up yet.' }, 501);
   const blocked = guard(request);
   if (blocked) return blocked;
   let input;
@@ -215,10 +238,11 @@ Leave out any section with nothing in it. Use plain words and no em dashes.
 What the student wrote:
 ${text}`;
   try {
-    const out = await claude(env, prompt, 2500);
+    const out = await askAI(env, prompt, 2500);
     const a = out.indexOf('{'), b = out.lastIndexOf('}');
     if (a < 0 || b < a) return json({ error: "The AI's answer couldn't be read. Try again." }, 502);
-    return json(cleanDump(JSON.parse(out.slice(a, b + 1))));
+    const raw = out.slice(a, b + 1).replace(/,\s*([}\]])/g, '$1');
+    return json(cleanDump(JSON.parse(raw)));
   } catch (e) {
     return json({ error: e instanceof SyntaxError ? "The AI's answer couldn't be read. Try again." : e.message }, e.status || 502);
   }
@@ -231,7 +255,7 @@ export default {
       if (url.pathname === '/api/news' || url.pathname === '/api/news/') return await news(url);
       if (url.pathname === '/api/tidy' && request.method === 'POST') return await tidy(request, env);
       if (url.pathname === '/api/dump' && request.method === 'POST') return await dump(request, env);
-      if (url.pathname === '/api/ai') return json({ ready: !!env.ANTHROPIC_API_KEY });
+      if (url.pathname === '/api/ai') return json({ ready: !!aiProvider(env), provider: aiProvider(env) });
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found.' }, 404);
     } catch (e) {
       return json({ error: 'Something went wrong on the server.' }, 500);

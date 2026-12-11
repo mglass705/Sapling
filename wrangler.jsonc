@@ -7,5 +7,9 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
+  },
+  // Cloudflare's own AI models: free up to a daily allowance, no key needed
+  "ai": {
+    "binding": "AI"
   }
 }

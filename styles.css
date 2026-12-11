@@ -475,7 +475,7 @@ body.full .site-foot { display: none; }
 .side-section h2 { margin: 0; }
 .side-section .work-top { margin-bottom: 8px; }
 
-/* Brain dump */
+/* Bone meal (the Lobby box that grows Sapling from anything you type or attach) */
 #dump-text { width: 100%; font: inherit; color: var(--ink); background: var(--tint); border: 1px solid var(--line-2); border-radius: 12px; padding: 12px 14px; resize: vertical; line-height: 1.55; transition: border-color .2s, box-shadow .2s; }
 #dump-text:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
 .ai-badge { font: 700 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 5px 9px; border-radius: 999px; color: var(--faint); border: 1px solid var(--line-2); }

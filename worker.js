@@ -3,7 +3,7 @@
   - /api/news?q=...  This week's headlines for a topic. Asks Google News, GDELT and Bing News
     at the same time, keeps only stories from the last 10 days, removes duplicates, newest first.
   - /api/tidy        (POST) Turns a contact's rough call notes into clean, organized notes with AI.
-  - /api/dump        (POST) Brain dump: reads anything a student types or pastes and sorts it into
+  - /api/dump        (POST) Bone meal: reads anything a student types or pastes and sorts it into
     Sapling (people, updates to people, applications, experience). The student reviews it first.
   - /api/ai          (GET)  Whether AI is switched on, so the site can say so before anyone types.
   The AI runs on Cloudflare's own models (Workers AI, the "AI" binding in wrangler.jsonc), which
@@ -182,7 +182,7 @@ ${notes}`;
   } catch (e) { return json({ error: e.message }, e.status || 502); }
 }
 
-// Brain dump: what the AI may send back, and nothing else
+// Bone meal: what the AI may send back, and nothing else
 const C_STATUS = ['to-reach', 'reached-out', 'talked', 'ongoing'];
 const A_STATUS = ['Researching', 'Deciding whether to apply', 'Applied', 'Interviewing', 'Final round done', 'Offer', 'Accepted', 'Not selected', 'Declined'];
 const KINDS = ['job', 'org', 'competition', 'project', 'interview', 'other'];

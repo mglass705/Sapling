@@ -1,5 +1,5 @@
 /*
-  dump.js: the Lobby's brain dump. Type or paste anything, and AI (through Sapling's server,
+  dump.js: the Lobby's Bone meal box (named for the Minecraft item that makes a sapling grow faster). Type or paste anything, and AI (through Sapling's server,
   /api/dump) sorts it into new people, updates to people you know, applications and experience.
   Nothing is added until you check it and press "Add the checked ones".
   Author: Matthew Glass (mglass2). Written by Claude Code (AI) at Matthew's direction.
@@ -56,7 +56,7 @@
       $('dump-go').disabled = true;
       $('dump-file').disabled = true;
       $('dump-attach').classList.add('disabled');
-      status("The brain dump needs AI, which isn't switched on for this copy of Sapling yet.");
+      status("Bone meal needs AI, which isn't switched on for this copy of Sapling yet.");
     }
   });
 
@@ -81,7 +81,7 @@
             if (c.status) existing.status = c.status;
             if (c.lastTalked && (!existing.lastTalked || c.lastTalked > existing.lastTalked)) existing.lastTalked = c.lastTalked;
             if (c.nextStep) { existing.nextStep = c.nextStep; existing.nextDate = c.nextDate || ''; }
-            if (c.notes) existing.notes = (existing.notes ? existing.notes.trim() + '\n\n' : '') + `From your brain dump, ${fmt(today())}:\n` + c.notes;
+            if (c.notes) existing.notes = (existing.notes ? existing.notes.trim() + '\n\n' : '') + `Added with Bone meal, ${fmt(today())}:\n` + c.notes;
             ['firm', 'role', 'location', 'industry', 'connection', 'introducedBy'].forEach((k) => { if (c[k] && !existing[k]) existing[k] = c[k]; });
             if (c.linkedin) existing.linkedin = c.linkedin;
             return 'updated';

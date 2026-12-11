@@ -575,7 +575,7 @@
       renderRoundup(data.profile);
     });
 
-    // The brain dump (dump.js) saves straight to storage, then asks the Lobby to redraw
+    // Bone meal (dump.js) saves straight to storage, then asks the Lobby to redraw
     window.addEventListener('sapling:changed', () => { data = Sapling.load(); if (data.profile) renderLobby(); });
     const hash = location.hash;
     if (hash === '#demo') { history.replaceState(null, '', 'app.html'); show(data.profile ? 'lobby' : 'setup'); loadSample(); return; }

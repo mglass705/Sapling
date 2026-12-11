@@ -74,7 +74,10 @@
         if (c.nextStep) changes.push(`next step: ${c.nextStep}${c.nextDate ? ' (' + fmt(c.nextDate) + ')' : ''}`);
         if (c.notes) changes.push('adds notes');
         if (c.linkedin && c.linkedin !== existing.linkedin) changes.push('adds profile link');
-        ['firm', 'role', 'location', 'industry'].forEach((k) => { if (c[k] && !existing[k]) changes.push(`${k}: ${c[k]}`); });
+        ['firm', 'role', 'location', 'industry'].forEach((k) => {
+          if (c[k] && !existing[k]) changes.push(`${k}: ${c[k]}`);
+          else if (c[k] && key(c[k]) !== key(existing[k])) changes.push(`${k}: ${existing[k]} → ${c[k]}`);
+        });
         if (!changes.length) return;
         rows.push({ group: 'Updates to people you know', title: existing.name, detail: changes.join(' · '), notes: c.notes,
           apply: () => {
@@ -82,15 +85,20 @@
             if (c.lastTalked && (!existing.lastTalked || c.lastTalked > existing.lastTalked)) existing.lastTalked = c.lastTalked;
             if (c.nextStep) { existing.nextStep = c.nextStep; existing.nextDate = c.nextDate || ''; }
             if (c.notes) existing.notes = (existing.notes ? existing.notes.trim() + '\n\n' : '') + `Added with Bone meal, ${fmt(today())}:\n` + c.notes;
-            ['firm', 'role', 'location', 'industry', 'connection', 'introducedBy'].forEach((k) => { if (c[k] && !existing[k]) existing[k] = c[k]; });
+            // A new firm or title means they changed jobs: update it, and keep the old one in their notes
+            const moved = (c.firm && existing.firm && key(c.firm) !== key(existing.firm)) || (c.role && existing.role && key(c.role) !== key(existing.role));
+            if (moved) existing.notes = (existing.notes ? existing.notes.trim() + '\n' : '') + `Previously ${[existing.role, existing.firm].filter(Boolean).join(' at ')} (updated ${fmt(today())}).`;
+            ['firm', 'role', 'location', 'industry'].forEach((k) => { if (c[k]) existing[k] = c[k]; });
+            ['connection', 'introducedBy'].forEach((k) => { if (c[k] && !existing[k]) existing[k] = c[k]; });
             if (c.linkedin) existing.linkedin = c.linkedin;
+            existing.updatedAt = new Date().toISOString();
             return 'updated';
           } });
       } else if (c.name) {
         rows.push({ group: 'New people', title: c.name, detail: [[c.role, c.firm].filter(Boolean).join(' at '), STATUS[c.status], c.nextStep && `next: ${c.nextStep}`, c.linkedin && 'profile link'].filter(Boolean).join(' · '), notes: c.notes,
           apply: () => {
             data.contacts.push({ id: uid('c'), name: c.name, firm: c.firm, industry: c.industry || 'Other', role: c.role, location: c.location, connection: c.connection,
-              introducedBy: c.introducedBy, status: c.status || 'talked', lastTalked: c.lastTalked, nextStep: c.nextStep, nextDate: c.nextDate, linkedin: c.linkedin || '', notes: c.notes });
+              introducedBy: c.introducedBy, status: c.status || 'talked', lastTalked: c.lastTalked, nextStep: c.nextStep, nextDate: c.nextDate, linkedin: c.linkedin || '', notes: c.notes, updatedAt: new Date().toISOString() });
             return 'person';
           } });
       }

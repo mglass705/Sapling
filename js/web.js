@@ -51,7 +51,7 @@ window.SaplingWeb = (() => {
     const p = data.profile || {};
     const you = add('you', 'you', clean(p.name).split(' ')[0] || 'You', { fixed: true, profile: p });
     const firm = (name) => add('f:' + key(name), 'firm', clean(name));
-    const city = (name) => { const c = cityOf(name); return c ? add('c:' + c.toLowerCase(), 'city', c) : null; };
+    const city = (name) => { const c = Sapling.metro(name); return c ? add('c:' + c.toLowerCase(), 'city', c) : null; };
     const industry = (name) => add('i:' + key(name), 'industry', clean(name));
     const byName = (n) => {
       const k = key(n);

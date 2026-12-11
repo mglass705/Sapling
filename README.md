@@ -89,6 +89,12 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 - [built] Bone meal takes files: attach a PDF (like someone's LinkedIn profile saved as a PDF) or a text file. Sapling reads the words in your browser and sends only the words to the AI, which turns a profile into a new contact with their role, firm, background notes and profile link.
 - [changed] Each person's profile link (LinkedIn or any other) now shows as a button in Contacts and on the Network map.
 
+**Housekeeping fixes from Matthew (Dec 11):**
+- [fixed] Places group by metro area: Bellevue, Kirkland and Redmond count as Seattle; NY, NYC and Manhattan count as New York (and the same for other big cities), on the map and in the Lobby's next steps.
+- [fixed] A page could show old details after an edit (pressing Back shows the browser's saved copy, and other tabs didn't know about changes). Every page now refreshes itself when Sapling changed somewhere else, or asks first if you're in the middle of a form.
+- [built] Contacts spots a person entered twice and offers to merge them, keeping the newest details and both sets of notes.
+- [fixed] Bone meal now handles job changes: "moved to a new firm as associate" updates their firm and title and keeps the old job in their notes.
+
 ## Who made what
 **I decided:**
 - The problem, and the name Sapling.

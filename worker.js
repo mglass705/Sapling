@@ -242,6 +242,7 @@ Return only JSON, no other text, in exactly this shape:
  "experiences": [{"kind": "job | org | competition | project | interview | other", "role": "", "org": "", "date": "", "duties": ["what they were responsible for, one item each"], "whatIDid": "", "result": "", "skills": "", "title": "name of a project or piece of work, if any"}]
 }
 Leave out any section with nothing in it. Use plain words and no em dashes.
+If the student says someone changed jobs or titles, give that person's new firm and role (the app keeps the old one in their notes).
 Some of the text may come from files the student attached, marked "From the file". If a file is someone's saved LinkedIn profile,
 make one contact for that person with their name, current role and firm, location and profile link, and put a short summary of their
 background (schools, past roles, anything the student could bring up) in notes. Their status is "to-reach" unless the student says they have talked.

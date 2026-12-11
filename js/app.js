@@ -291,10 +291,10 @@
     }
     const places = (p.places || []).filter((x) => x !== 'Open to anywhere').concat(String(p.otherPlaces || '').split(/[;\n]/).map((x) => x.trim()).filter(Boolean));
     places.slice(0, 2).forEach((place) => {
-      const city = place.split(',')[0].trim().toLowerCase();
-      const there = data.contacts.filter((c) => (c.location || '').toLowerCase().includes(city));
+      const city = Sapling.metro(place);
+      const there = data.contacts.filter((c) => c.location && Sapling.metro(c.location) === city);
       const warm = there.filter((c) => c.status === 'talked' || c.status === 'ongoing');
-      const cityName = place.split(',')[0];
+      const cityName = city;
       const li = 'https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(`${p.school || ''} ${cityName} finance`.trim());
       if (!there.length) steps.push({ t: `You'd like to work in ${cityName}, but nobody in your contacts is there yet. Look for alumni there on LinkedIn.`, go: li, cta: 'Search LinkedIn', ext: true });
       else if (!warm.length) steps.push({ t: `You'd like to work in ${cityName}. You have ${plural(there.length, 'person', 'people')} there to reach out to, but haven't talked to anyone yet.`, go: 'contacts.html', cta: 'Contacts' });

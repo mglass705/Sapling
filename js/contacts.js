@@ -63,7 +63,42 @@
     $('name-list').innerHTML = data.contacts.map((c) => `<option value="${esc(c.name)}">`).join('');
   }
 
+  // Same person entered twice (by hand, an import, or Bone meal) shows up as two people. Offer to merge.
+  function dupes() {
+    const by = {};
+    data.contacts.forEach((c) => { const k = c.name.trim().toLowerCase().replace(/\s+/g, ' '); (by[k] = by[k] || []).push(c); });
+    return Object.values(by).filter((g) => g.length > 1);
+  }
+  function renderDupes() {
+    const groups = dupes();
+    const box = $('dupes');
+    if (!groups.length) { box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = `<strong>${groups.length === 1 ? 'One person is' : groups.length + ' people are'} in here twice.</strong> That's why their details can look different in different places.
+      <ul>${groups.map((g, i) => `<li>${esc(g[0].name)}: ${g.map((c) => esc([c.role, c.firm].filter(Boolean).join(' at ') || 'no details')).join(' / ')}
+        <button type="button" class="link-btn" data-merge="${i}">Merge into one</button></li>`).join('')}</ul>
+      <span class="small">Merging keeps the newest details (the entry you added or edited last), fills any gaps from the other, and keeps both sets of notes.</span>`;
+  }
+  function merge(group) {
+    const order = group.slice().sort((a, b) => (a.updatedAt || '').localeCompare(b.updatedAt || '') || data.contacts.indexOf(a) - data.contacts.indexOf(b));
+    const keep = order[order.length - 1];
+    order.slice(0, -1).forEach((old) => {
+      Object.keys(old).forEach((k) => { if (!keep[k] && old[k]) keep[k] = old[k]; });
+      if (old.notes && keep.notes && !keep.notes.includes(old.notes.trim())) keep.notes = keep.notes.trim() + '\n\n' + old.notes.trim();
+      if (old.lastTalked && (!keep.lastTalked || old.lastTalked > keep.lastTalked)) keep.lastTalked = old.lastTalked;
+      const rankOf = (st) => ['to-reach', 'reached-out', 'talked', 'ongoing'].indexOf(st);
+      if (rankOf(old.status) > rankOf(keep.status)) keep.status = old.status;
+      data.contacts = data.contacts.filter((c) => c !== old);
+    });
+    keep.updatedAt = new Date().toISOString();
+    Sapling.save(data);
+    notice(`Merged ${keep.name} into one: ${[keep.role, keep.firm].filter(Boolean).join(' at ')}. Edit them if anything's off.`);
+    refreshLists();
+    render();
+  }
+
   function render() {
+    renderDupes();
     const q = $('q').value.trim().toLowerCase();
     const fi = $('f-industry').value;
     const fs = $('f-status').value;
@@ -247,6 +282,7 @@ ${(p.name || '').split(/\s+/)[0] || '[Your name]'}`;
       f.elements.name.focus();
       return;
     }
+    c.updatedAt = new Date().toISOString();
     if (editingId) {
       Object.assign(data.contacts.find((x) => x.id === editingId), c);
     } else {
@@ -341,6 +377,10 @@ ${(p.name || '').split(/\s+/)[0] || '[Your name]'}`;
       notice(`Deleted ${c.name}.`);
       refreshLists();
       render();
+    });
+    $('dupes').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-merge]');
+      if (b) merge(dupes()[Number(b.dataset.merge)]);
     });
     $('groups').addEventListener('click', (e) => {
       const id = e.target.closest('[data-edit]')?.dataset.edit;

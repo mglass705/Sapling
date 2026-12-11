@@ -16,8 +16,10 @@ const Sapling = (() => {
     }
   }
 
+  let ownSave = '';
   function save(data) {
     data.updated = new Date().toISOString();
+    ownSave = data.updated;
     try {
       localStorage.setItem(KEY, JSON.stringify(data));
       return true;
@@ -94,5 +96,47 @@ const Sapling = (() => {
     return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
-  return { load, save, exportFile, importFile, esc, empty, putFile, getFile, delFile, noEnterSubmit };
+  // Metro areas: suburbs and nicknames count as the city people actually mean
+  const METROS = [
+    ['Seattle', /\b(seattle|bellevue|kirkland|redmond|bothell|issaquah|sammamish|renton|tukwila|mercer island|lynnwood|everett|tacoma|woodinville|kent)\b/i],
+    ['New York', /\b(new york|nyc|ny,?\s*ny|manhattan|brooklyn|queens|bronx|jersey city|hoboken|stamford|greenwich|white plains)\b|^\s*ny\s*$/i],
+    ['San Francisco', /\b(san francisco|sf|bay area|palo alto|menlo park|san mateo|oakland|san jose|mountain view|redwood city)\b/i],
+    ['Los Angeles', /\b(los angeles|la|santa monica|beverly hills|century city|pasadena|irvine|newport beach)\b/i],
+    ['Chicago', /\b(chicago|evanston|oak brook|naperville)\b/i],
+    ['Boston', /\b(boston|cambridge)\b/i],
+    ['Portland', /\b(portland|lake oswego|beaverton|vancouver,?\s*wa)\b/i],
+    ['Spokane', /\b(spokane|liberty lake|coeur d'alene)\b/i],
+    ['Dallas', /\b(dallas|fort worth|plano|irving)\b/i],
+    ['Denver', /\b(denver|boulder)\b/i],
+    ['Charlotte', /\bcharlotte\b/i],
+    ['Raleigh', /\b(raleigh|durham|chapel hill)\b/i]
+  ];
+  function metro(loc) {
+    const s = String(loc || '').trim();
+    if (!s) return '';
+    const hit = METROS.find(([, re]) => re.test(s));
+    return hit ? hit[0] : s.split(/,|\sand\s|\sarea\b/i)[0].replace(/\(.*?\)/g, '').trim();
+  }
+
+  // If Sapling changes in another tab, or the browser shows a saved copy of this page after "Back",
+  // reload so the page never shows old details. If you're in the middle of a form, ask instead.
+  const loadedAt = (load().updated) || '';
+  function stale() { const u = load().updated || ''; return u !== loadedAt && u !== ownSave; }
+  function freshen() {
+    if (!stale()) return;
+    const busy = [...document.querySelectorAll('form')].some((f) => !f.hidden && f.offsetParent && f.id !== 'test-form');
+    if (!busy) { location.reload(); return; }
+    if (document.getElementById('stale-note')) return;
+    const n = document.createElement('p');
+    n.id = 'stale-note';
+    n.className = 'notice stale-note';
+    n.innerHTML = 'Sapling was updated somewhere else. <button type="button" class="link-btn">Refresh to see it</button>';
+    n.querySelector('button').addEventListener('click', () => location.reload());
+    (document.querySelector('main') || document.body).prepend(n);
+  }
+  window.addEventListener('pageshow', (e) => { if (e.persisted) freshen(); });
+  window.addEventListener('storage', (e) => { if (e.key === KEY) freshen(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(); });
+
+  return { load, save, exportFile, importFile, esc, empty, putFile, getFile, delFile, noEnterSubmit, metro };
 })();

@@ -65,6 +65,11 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 - [changed] The profile form's examples were my own details. They're generic now, and the demo link sits at the top.
 - [built] A "Test Sapling" page for classmates: five short tasks and four questions, then they copy their answers and send them to me.
 
+**Brain view (Dec 11, my idea):**
+- [built] A "Brain" tab on the Network map: everything in Sapling (people, firms, industries, cities, clubs, my work, applications) as one glowing 3D web you can spin, zoom, search and click. Clicking anything shows its details and connections, with links to open it.
+- The look is inspired by the 3D knowledge graph in [The Brain](https://github.com/Hastur-HP/The-Brain) (MIT license). Sapling's version is written from scratch on a plain canvas, with no libraries and no WebGL, so it runs on phones and sends nothing anywhere.
+- [changed] The demo now has 26 made-up contacts so its web isn't sparse.
+
 ## Who made what
 **I decided:**
 - The problem, and the name Sapling.

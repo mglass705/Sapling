@@ -36,9 +36,10 @@
   <main class="wrap">
 
     <section id="setup" hidden>
-      <p class="kicker">Step 1 of 1</p>
+      <p class="kicker">Get started</p>
       <h1>Build your profile</h1>
-      <p class="muted">Tell Sapling who you are and where you're at. Everything stays in this browser.</p>
+      <p class="muted">Tell Sapling who you are and where you're at. It takes about five minutes, and everything stays in this browser.</p>
+      <p class="demo-callout">Just looking around? <button type="button" class="link-btn" id="try-sample-top">Try Sapling with sample data</button> and skip the form. The people in it are made up.</p>
 
       <form id="profile-form" class="panel form" novalidate>
         <h2 class="form-h">The basics</h2>
@@ -51,8 +52,8 @@
               <option selected>2029</option><option>2030</option><option>2031</option>
             </select>
           </label>
-          <label>Major or concentration<input name="major" placeholder="Finance, MIS concentration"></label>
-          <label>Hometown<input name="hometown" placeholder="Bellevue, WA"></label>
+          <label>Major or concentration<input name="major" placeholder="Finance"></label>
+          <label>Hometown<input name="hometown" placeholder="Spokane, WA"></label>
         </div>
 
         <fieldset>
@@ -64,13 +65,13 @@
         <fieldset>
           <legend>Where you'd like to work <span class="hint">Internships or after graduation. Pick any.</span></legend>
           <div class="chips" id="places"></div>
-          <label class="mt">Somewhere else?<input name="otherPlaces" placeholder="Raleigh, NC; London"></label>
+          <label class="mt">Somewhere else?<input name="otherPlaces" placeholder="Minneapolis, MN; London"></label>
         </fieldset>
 
         <fieldset>
           <legend>Career paths you're interested in <span class="hint">Pick any.</span></legend>
           <div class="chips" id="paths"></div>
-          <label class="mt">Something else?<input name="otherPaths" placeholder="Restructuring, sales and trading..."></label>
+          <label class="mt">Something else?<input name="otherPaths" placeholder="Restructuring, credit..."></label>
         </fieldset>
 
         <fieldset>
@@ -80,10 +81,10 @@
 
         <fieldset>
           <legend>Experience <span class="hint">Jobs, internships, clubs and leadership. One per line.</span></legend>
-          <textarea name="experience" rows="4" placeholder="Industrials Sector Leader, GU Investment Club, Fall 2026&#10;Director of Marketing, TAMID at Gonzaga, Fall 2026"></textarea>
+          <textarea name="experience" rows="4" placeholder="Analyst, Student Investment Fund, Fall 2026&#10;Treasurer, Finance Club, Spring 2026"></textarea>
         </fieldset>
 
-        <fieldset>
+        <fieldset id="resume-box">
           <legend>Your resume</legend>
           <label class="upload">Upload your resume (PDF) and Sapling will check it and fill in your experience
             <input type="file" id="resume-file" accept="application/pdf,.pdf">

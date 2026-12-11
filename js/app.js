@@ -266,49 +266,55 @@
     const steps = [];
     const stages = p.stages || [];
     const due = data.contacts.filter((c) => c.nextDate && inDays(c.nextDate) <= 0);
-    if (due.length) {
-      steps.push(`Follow up with ${due.slice(0, 3).map((c) => c.name + (c.firm ? ' (' + c.firm + ')' : '')).join(', ')}${due.length > 3 ? ` and ${due.length - 3} more` : ''}. Their next step is due.`);
+    if (due.length === 1) {
+      steps.push({ t: `Follow up with ${due[0].name}${due[0].firm ? ' (' + due[0].firm + ')' : ''}. Your next step with them is due.`, go: `contacts.html#plan=${due[0].id}`, cta: 'Plan it' });
+    } else if (due.length) {
+      steps.push({ t: `Follow up with ${due.slice(0, 3).map((c) => c.name + (c.firm ? ' (' + c.firm + ')' : '')).join(', ')}${due.length > 3 ? ` and ${due.length - 3} more` : ''}. Their next steps are due.`, go: 'contacts.html#due', cta: 'See who' });
     }
     data.applications.forEach((a) => {
       if (CLOSED.includes(a.status)) return;
-      if (a.deadline && inDays(a.deadline) >= 0 && inDays(a.deadline) <= 7) steps.push(`${a.firm} application is due in ${plural(inDays(a.deadline), 'day')}.`);
-      if (a.nextDate && inDays(a.nextDate) >= 0 && inDays(a.nextDate) <= 7) steps.push(`${a.firm}: ${a.nextStep || 'next step'} in ${plural(inDays(a.nextDate), 'day')}. Open Applications for prep links and who you know there.`);
+      const dl = a.deadline ? inDays(a.deadline) : null;
+      if (dl !== null && dl >= 0 && dl <= 7) steps.push({ t: `${a.firm} application is due ${dl === 0 ? 'today' : 'in ' + plural(dl, 'day')}.`, go: `applications.html#app=${a.id}`, cta: 'Open it' });
+      const nd = a.nextDate ? inDays(a.nextDate) : null;
+      if (nd !== null && nd >= 0 && nd <= 7) steps.push({ t: `${a.firm}: ${a.nextStep || 'next step'} ${nd === 0 ? 'today' : 'in ' + plural(nd, 'day')}. Your prep and the people you know there are ready.`, go: `applications.html#app=${a.id}`, cta: 'Prep' });
     });
     const talked = talkedTo();
     const noNext = talked.filter((c) => !c.nextStep);
     if (noNext.length) {
-      steps.push(`${noNext.length === 1 ? "1 person you've" : noNext.length + " people you've"} talked to ${noNext.length === 1 ? 'has' : 'have'} no next step. Add one before reaching out to someone new.`);
+      steps.push({ t: `${noNext.length === 1 ? "1 person you've" : noNext.length + " people you've"} talked to ${noNext.length === 1 ? 'has' : 'have'} no next step. Add one before reaching out to someone new.`, go: noNext.length === 1 ? `contacts.html#plan=${noNext[0].id}` : 'contacts.html#no-next', cta: noNext.length === 1 ? 'Plan it' : 'See who' });
     }
     const rs = resumeStatus(p);
-    if (rs.key === 'none') steps.push('Build your resume first. Start from one of the templates in your profile.');
+    if (rs.key === 'none') steps.push({ t: 'Build your resume first. Start from one of the templates in your profile.', go: 'app.html#resume', cta: 'Templates' });
     else if (rs.key !== 'solid') {
       const missing = RESUME_CHECKS.filter((c) => !(p.resumeChecks || []).includes(c.id)).slice(0, 2).map((c) => c.label.toLowerCase());
-      steps.push(`Tighten your resume: ${missing.join('; ')}.`);
+      steps.push({ t: `Tighten your resume: ${missing.join('; ')}.`, go: 'app.html#resume', cta: 'Resume check' });
     }
     const places = (p.places || []).filter((x) => x !== 'Open to anywhere').concat(String(p.otherPlaces || '').split(/[;\n]/).map((x) => x.trim()).filter(Boolean));
     places.slice(0, 2).forEach((place) => {
       const city = place.split(',')[0].trim().toLowerCase();
       const there = data.contacts.filter((c) => (c.location || '').toLowerCase().includes(city));
       const warm = there.filter((c) => c.status === 'talked' || c.status === 'ongoing');
-      if (!there.length) steps.push(`You'd like to work in ${place.split(',')[0]}, but nobody in your contacts is there yet. Look for alumni there on LinkedIn.`);
-      else if (!warm.length) steps.push(`You'd like to work in ${place.split(',')[0]}. You have ${plural(there.length, 'person', 'people')} there to reach out to, but haven't talked to anyone yet.`);
+      const cityName = place.split(',')[0];
+      const li = 'https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(`${p.school || ''} ${cityName} finance`.trim());
+      if (!there.length) steps.push({ t: `You'd like to work in ${cityName}, but nobody in your contacts is there yet. Look for alumni there on LinkedIn.`, go: li, cta: 'Search LinkedIn', ext: true });
+      else if (!warm.length) steps.push({ t: `You'd like to work in ${cityName}. You have ${plural(there.length, 'person', 'people')} there to reach out to, but haven't talked to anyone yet.`, go: 'contacts.html', cta: 'Contacts' });
     });
     if (!talked.length) {
-      steps.push('Line up your first three conversations. Start with alumni from your school or clubs, since they are the most likely to say yes.');
+      steps.push({ t: 'Line up your first three conversations. Start with alumni from your school or clubs, since they are the most likely to say yes.', go: 'contacts.html#add', cta: 'Add someone' });
     } else if (talked.length <= 5) {
-      steps.push("Follow up with the people you've already talked to before reaching out to new ones. Going deeper beats going wider.");
+      steps.push({ t: "Follow up with the people you've already talked to before reaching out to new ones. Going deeper beats going wider.", go: 'contacts.html', cta: 'Contacts' });
     } else {
-      steps.push(`You've talked to ${talked.length} people. Pick your three strongest relationships and plan a specific follow-up for each.`);
+      steps.push({ t: `You've talked to ${talked.length} people. Pick your three strongest relationships and plan a specific follow-up for each.`, go: 'contacts.html', cta: 'Contacts' });
     }
     const thin = data.library.filter((i) => !['source', 'resume'].includes(i.type) && (!i.whatIDid || !i.result));
-    if (thin.length) steps.push(`Finish the talking outline for ${thin.length === 1 ? thin[0].title : thin.length + ' items in My work'} so you can speak to ${thin.length === 1 ? 'it' : 'them'} without notes.`);
-    if (stages.includes('applying') && !data.applications.length) steps.push('Add each application and its deadline in Applications so nothing slips.');
-    if (stages.includes('interviewing')) steps.push('Prep for each interview: research the firm, its recent deals, and the questions it tends to ask.');
-    if (stages.includes('waiting')) steps.push("While you wait: if a firm said when you'd hear back and that date has passed, a short, polite check-in is fine.");
+    if (thin.length) steps.push({ t: `Finish the talking outline for ${thin.length === 1 ? thin[0].title : thin.length + ' items in My work'} so you can speak to ${thin.length === 1 ? 'it' : 'them'} without notes.`, go: thin.length === 1 ? `work.html#edit=${thin[0].id}` : 'work.html', cta: 'Finish it' });
+    if (stages.includes('applying') && !data.applications.length) steps.push({ t: 'Add each application and its deadline in Applications so nothing slips.', go: 'applications.html#add', cta: 'Add one' });
+    if (stages.includes('interviewing')) steps.push({ t: 'Prep for each interview: research the firm, its recent deals, and the questions it tends to ask.', go: 'applications.html', cta: 'Applications' });
+    if (stages.includes('waiting')) steps.push({ t: "While you wait: if a firm said when you'd hear back and that date has passed, a short, polite check-in is fine.", go: 'applications.html', cta: 'Applications' });
     if ((p.paths || []).includes('Investment banking') || (p.paths || []).includes('Private equity or VC')) {
-      steps.push('Get comfortable walking through the three financial statements and basic valuation. Early interviews test both.');
+      steps.push({ t: 'Get comfortable walking through the three financial statements and basic valuation. Early interviews test both.', go: 'https://www.wallstreetoasis.com/resources/interviews/investment-banking-interview-questions-answers', cta: 'Practice questions', ext: true });
     } else if ((p.paths || []).includes('Wealth management')) {
-      steps.push('Be ready to talk about the markets and how you would explain an investment to a client.');
+      steps.push({ t: 'Be ready to talk about the markets and how you would explain an investment to a client.', go: '#roundup-panel', cta: 'Your roundup' });
     }
     return steps.slice(0, 8);
   }
@@ -348,7 +354,7 @@
     const thin = data.library.filter((i) => i.type !== 'source' && (!i.whatIDid || !i.result)).length;
     const chain = longestChain();
     return [
-      { id: 'next', label: 'Next steps', title: plural(steps.length, 'next step'), body: steps.slice(0, 2).map(esc).join('<br><br>') || 'Nothing pressing. Nice work.', action: ['See all', '#next-panel'] },
+      { id: 'next', label: 'Next steps', title: plural(steps.length, 'next step'), body: steps.slice(0, 2).map((x) => esc(x.t)).join('<br><br>') || 'Nothing pressing. Nice work.', action: ['See all', '#next-panel'] },
       { id: 'roundup', label: 'Roundup', title: 'Your roundup', body: `This week's headlines for ${esc(roundupTopics(p).slice(0, 3).map((t) => t.label).join(', ') || 'your sectors')}.`, action: ['Read headlines', '#roundup-panel'] },
       { id: 'contacts', label: 'Contacts', title: plural(data.contacts.length, 'contact'), body: data.contacts.length ? `${talked.length} you've talked to, ${data.contacts.length - talked.length} to reach out to.` : 'Add the people you have met, or import a spreadsheet.', action: ['Open Contacts', 'contacts.html'] },
       { id: 'network', label: 'Network map', title: 'Your network', body: talked.length ? `${plural(talked.length, 'person', 'people')} across ${plural(firms.size, 'firm')}.${chain.length > 2 ? `<br>Longest intro chain: You → ${chain.map(esc).join(' → ')}` : ''}` : 'Your map grows as you talk to people.', action: ['Open the map', 'network.html'] },
@@ -426,7 +432,7 @@
     $('summary').textContent = bits.join(' · ') + (allPaths.length ? ` · Interested in ${allPaths.join(', ')}` : '');
 
     const steps = nextSteps(p);
-    $('next-steps').innerHTML = steps.map((s) => `<li class="grow-row">${esc(s)}</li>`).join('');
+    $('next-steps').innerHTML = steps.map((x) => `<li class="grow-row"><div class="step-row"><span>${esc(x.t)}</span>${x.go ? `<a class="step-go" href="${esc(x.go)}"${x.ext ? ' target="_blank" rel="noopener"' : ''}>${esc(x.cta)}${x.ext ? ' <span aria-hidden="true">↗</span>' : ''}</a>` : ''}</div></li>`).join('');
     renderShelf(tiles(p, steps));
 
     const stageText = (p.stages || []).map((id) => (STAGES.find((x) => x.id === id) || {}).label).filter(Boolean).join(', ');
@@ -446,6 +452,37 @@
     if (p.otherResources) items.push(`<li><strong>Also available</strong><span>${esc(p.otherResources)}</span></li>`);
     $('resource-list').innerHTML = items.length ? items.join('') : '<li class="muted">No resources added yet. Edit your profile to add the ones your school gives you.</li>';
     renderRoundup(p);
+  }
+
+  // The sample data is written as if today were its "anchor" date. Shift every date so the demo always looks current.
+  function shiftDates(obj, days) {
+    const move = (v) => {
+      const d = new Date(v + 'T12:00:00');
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    };
+    const walk = (o) => {
+      if (Array.isArray(o)) return o.map(walk);
+      if (o && typeof o === 'object') { Object.keys(o).forEach((k) => { o[k] = walk(o[k]); }); return o; }
+      return typeof o === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o) ? move(o) : o;
+    };
+    return walk(obj);
+  }
+
+  function loadSample() {
+    if ((data.contacts.length || data.profile) && !data.sample && !confirm('Load sample data? It replaces what is in this browser. Download a backup first if you want to keep it.')) return;
+    fetch('sample-data.json').then((r) => r.json()).then((sample) => {
+      const anchor = sample.anchor;
+      delete sample.anchor;
+      if (anchor) {
+        const today = new Date(); today.setHours(12, 0, 0, 0);
+        const days = Math.round((today - new Date(anchor + 'T12:00:00')) / 86400000);
+        shiftDates(sample, days);
+      }
+      data = Object.assign(Sapling.empty(), sample);
+      Sapling.save(data);
+      show('lobby');
+    }).catch(() => { $('form-error').textContent = "Couldn't load the sample data. Try again on the live site."; $('form-error').hidden = false; });
   }
 
   function show(view) {
@@ -509,14 +546,8 @@
     $('export').addEventListener('click', () => Sapling.exportFile(data));
     $('import').addEventListener('change', (e) => handleImport(e.target, $('import-error')));
     $('import-setup').addEventListener('change', (e) => handleImport(e.target, $('form-error')));
-    $('try-sample').addEventListener('click', () => {
-      if (data.contacts.length && !confirm('Load sample data? It replaces what is in this browser. Download a backup first if you want to keep it.')) return;
-      fetch('sample-data.json').then((r) => r.json()).then((sample) => {
-        data = Object.assign(Sapling.empty(), sample);
-        Sapling.save(data);
-        show('lobby');
-      }).catch(() => { $('form-error').textContent = "Couldn't load the sample data. Try again on the live site."; $('form-error').hidden = false; });
-    });
+    $('try-sample').addEventListener('click', loadSample);
+    $('try-sample-top').addEventListener('click', loadSample);
 
     $('shelf').addEventListener('click', (e) => {
       const b = e.target.closest('[data-i]');
@@ -542,6 +573,10 @@
       renderRoundup(data.profile);
     });
 
+    const hash = location.hash;
+    if (hash === '#demo') { history.replaceState(null, '', 'app.html'); show(data.profile ? 'lobby' : 'setup'); loadSample(); return; }
+    if (hash === '#profile' && data.profile) { history.replaceState(null, '', 'app.html'); $('edit-profile').click(); return; }
+    if (hash === '#resume' && data.profile) { history.replaceState(null, '', 'app.html'); $('edit-profile').click(); setTimeout(() => $('resume-box').scrollIntoView({ block: 'start' }), 50); return; }
     show(data.profile ? 'lobby' : 'setup');
   }
 

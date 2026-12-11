@@ -184,6 +184,15 @@
       notice(`Deleted ${it.title}.`);
       render();
     });
+
+    // Links from the Lobby's next steps: #edit=<id>, #add
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (h) {
+      history.replaceState(null, '', location.pathname);
+      const it = h.startsWith('edit=') && data.library.find((x) => x.id === h.slice(5));
+      if (h === 'add') openForm(null);
+      else if (it) openForm(it);
+    }
   }
 
   init();

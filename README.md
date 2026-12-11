@@ -57,6 +57,14 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 - [built] Drag people around the network map. Connections stay put, the layout is remembered, and "Reset layout" puts it back.
 - [built] "Tidy my notes" sorts messy call notes into what you talked about, advice, people mentioned, and next steps. You see it first and choose whether to use it. It can use AI if an API key is added; otherwise it uses built-in rules.
 
+**Claude's own walk-through as a first-time visitor (Dec 11):**
+- [changed] The home page now has "Try the demo" and "Start your own" buttons, a picture of the lobby, and a short tour of each page.
+- [changed] Every next step in the Lobby has a button that takes you straight to it: the follow-up planner, the application, the resume check, or the outline to finish.
+- [fixed] The demo's dates were fixed in the calendar and would have looked overdue after grading day. They now move with today's date.
+- [fixed] On a phone, the menu took three rows and the profile form ran off the screen. The menu is now one row you can swipe.
+- [changed] The profile form's examples were my own details. They're generic now, and the demo link sits at the top.
+- [built] A "Test Sapling" page for classmates: five short tasks and four questions, then they copy their answers and send them to me.
+
 ## Who made what
 **I decided:**
 - The problem, and the name Sapling.

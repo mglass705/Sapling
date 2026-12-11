@@ -69,7 +69,7 @@
     const fs = $('f-status').value;
     const list = data.contacts.filter((c) =>
       (!fi || c.industry === fi) &&
-      (!fs || (fs === 'due' ? isDue(c) : c.status === fs)) &&
+      (!fs || (fs === 'due' ? isDue(c) : fs === 'nonext' ? ((c.status === 'talked' || c.status === 'ongoing') && !c.nextStep) : c.status === fs)) &&
       (!q || [c.name, c.firm, c.role, c.notes, c.connection, c.location].join(' ').toLowerCase().includes(q)));
 
     const talked = data.contacts.filter((c) => c.status === 'talked' || c.status === 'ongoing').length;
@@ -320,7 +320,7 @@ ${(p.name || '').split(/\s+/)[0] || '[Your name]'}`;
   function init() {
     Sapling.noEnterSubmit($('contact-form'));
     options($('status-select'), Object.entries(STATUS));
-    options($('f-status'), [['due', 'Follow-up due']].concat(Object.entries(STATUS)), 'All statuses');
+    options($('f-status'), [['due', 'Follow-up due'], ['nonext', 'Talked, no next step']].concat(Object.entries(STATUS)), 'All statuses');
     refreshLists();
     render();
 
@@ -359,6 +359,17 @@ ${(p.name || '').split(/\s+/)[0] || '[Your name]'}`;
       }).catch(() => notice("Couldn't read that file. Make sure it's a CSV with a Name column."));
       e.target.value = '';
     });
+
+    // Links from the Lobby's next steps: #plan=<id>, #edit=<id>, #due, #no-next, #add
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (h) {
+      history.replaceState(null, '', location.pathname);
+      const byId = (id) => data.contacts.find((c) => c.id === id);
+      if (h === 'add') openForm(null);
+      else if (h === 'due' || h === 'no-next') { $('f-status').value = h === 'due' ? 'due' : 'nonext'; render(); }
+      else if (h.startsWith('plan=') && byId(h.slice(5))) openPlan(byId(h.slice(5)));
+      else if (h.startsWith('edit=') && byId(h.slice(5))) openForm(byId(h.slice(5)));
+    }
   }
 
   init();

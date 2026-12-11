@@ -86,7 +86,7 @@
     const people = peopleAt(a.firm);
     const toReach = peopleAt(a.firm, true);
     const active = !['Not selected', 'Declined', 'Accepted'].includes(a.status);
-    return `<article class="panel app-card grow-in">
+    return `<article class="panel app-card grow-in" id="app-${esc(a.id)}">
       <div class="work-top"><span class="pill ${a.status === 'Not selected' || a.status === 'Declined' ? 's-to-reach' : a.status === 'Offer' || a.status === 'Accepted' ? 's-ongoing' : 's-talked'}">${esc(a.status)}</span>
         <button class="btn ghost small" type="button" data-edit="${esc(a.id)}" aria-label="Edit ${esc(a.firm)}">Edit</button></div>
       <h3>${esc(a.firm)}</h3>
@@ -176,6 +176,21 @@
       const ed = e.target.closest('[data-edit]');
       if (ed) openForm(data.applications.find((x) => x.id === ed.dataset.edit));
     });
+
+    // Links from the Lobby's next steps: #app=<id>, #edit=<id>, #add
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (h) {
+      history.replaceState(null, '', location.pathname);
+      const byId = (id) => data.applications.find((a) => a.id === id);
+      if (h === 'add') openForm(null);
+      else if (h.startsWith('edit=') && byId(h.slice(5))) openForm(byId(h.slice(5)));
+      else if (h.startsWith('app=') && $('app-' + h.slice(4))) {
+        const el = $('app-' + h.slice(4));
+        el.scrollIntoView({ block: 'center' });
+        el.classList.add('flash');
+        el.querySelectorAll('details').forEach((d) => { if (/prep|research/i.test(d.querySelector('summary').textContent)) d.open = true; });
+      }
+    }
   }
 
   init();

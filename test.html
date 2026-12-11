@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!--
+  Author: Matthew Glass
+  GU username: mglass2
+  Course: BMIS 235 Final Project
+  Page: Test Sapling. A short script and feedback form for classmates testing Sapling.
+  Written by Claude Code (AI) at Matthew's direction.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="author" content="Matthew Glass">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Sapling | Matthew Glass</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="img/logo.svg" alt="">Sapling</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="app.html">Lobby</a>
+        <a href="contacts.html">Contacts</a>
+        <a href="network.html">Network map</a>
+        <a href="applications.html">Applications</a>
+        <a href="work.html">My work</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="kicker">Thanks for helping</p>
+    <h1>Test Sapling</h1>
+    <p class="muted">This takes about 10 minutes. Use your real recruiting if you have some, or the demo if you don't. Nothing you type here is sent anywhere: at the end, copy your answers and send them to Matthew.</p>
+
+    <form id="test-form" class="panel form" novalidate>
+      <h2 class="form-h">Try these</h2>
+
+      <div class="task">
+        <h3>1. Get set up</h3>
+        <p>Build a quick profile, or <a href="app.html#demo" target="_blank" rel="noopener">open the demo</a> (opens in a new tab).</p>
+        <div class="scale" role="radiogroup" aria-label="Task 1 result">
+          <label class="chip"><input type="radio" name="t1" value="Easy"> Easy</label>
+          <label class="chip"><input type="radio" name="t1" value="Took a minute"> Took a minute</label>
+          <label class="chip"><input type="radio" name="t1" value="Got stuck"> Got stuck</label>
+        </div>
+        <label>What happened?<input name="t1note"></label>
+      </div>
+
+      <div class="task">
+        <h3>2. Add someone you've talked to</h3>
+        <p>In Contacts, add a person you've actually talked to about recruiting. Type a few messy lines of notes, then press "Tidy my notes."</p>
+        <div class="scale" role="radiogroup" aria-label="Task 2 result">
+          <label class="chip"><input type="radio" name="t2" value="Easy"> Easy</label>
+          <label class="chip"><input type="radio" name="t2" value="Took a minute"> Took a minute</label>
+          <label class="chip"><input type="radio" name="t2" value="Got stuck"> Got stuck</label>
+        </div>
+        <label>What happened?<input name="t2note"></label>
+      </div>
+
+      <div class="task">
+        <h3>3. Plan a follow-up</h3>
+        <p>Press "Plan follow-up" on that person. Would you actually send something like the draft?</p>
+        <div class="scale" role="radiogroup" aria-label="Task 3 result">
+          <label class="chip"><input type="radio" name="t3" value="Yes, close to it"> Yes, close to it</label>
+          <label class="chip"><input type="radio" name="t3" value="With a lot of edits"> With a lot of edits</label>
+          <label class="chip"><input type="radio" name="t3" value="No"> No</label>
+        </div>
+        <label>Why?<input name="t3note"></label>
+      </div>
+
+      <div class="task">
+        <h3>4. Add an application</h3>
+        <p>In Applications, add an internship you're applying to or thinking about.</p>
+        <div class="scale" role="radiogroup" aria-label="Task 4 result">
+          <label class="chip"><input type="radio" name="t4" value="Easy"> Easy</label>
+          <label class="chip"><input type="radio" name="t4" value="Took a minute"> Took a minute</label>
+          <label class="chip"><input type="radio" name="t4" value="Got stuck"> Got stuck</label>
+        </div>
+        <label>What happened?<input name="t4note"></label>
+      </div>
+
+      <div class="task">
+        <h3>5. Check your next steps</h3>
+        <p>Go back to the Lobby. Are the next steps things you'd actually do this week?</p>
+        <div class="scale" role="radiogroup" aria-label="Task 5 result">
+          <label class="chip"><input type="radio" name="t5" value="Most of them"> Most of them</label>
+          <label class="chip"><input type="radio" name="t5" value="A few"> A few</label>
+          <label class="chip"><input type="radio" name="t5" value="Not really"> Not really</label>
+        </div>
+        <label>Which one was most useful, or least?<input name="t5note"></label>
+      </div>
+
+      <h2 class="form-h">A few questions</h2>
+      <label>How do you keep track of recruiting right now?<input name="now" placeholder="Spreadsheet, notes app, nothing..."></label>
+      <fieldset>
+        <legend>How useful would Sapling be for you during recruiting?</legend>
+        <div class="scale" role="radiogroup">
+          <label class="chip"><input type="radio" name="useful" value="1"> 1 Not at all</label>
+          <label class="chip"><input type="radio" name="useful" value="2"> 2</label>
+          <label class="chip"><input type="radio" name="useful" value="3"> 3</label>
+          <label class="chip"><input type="radio" name="useful" value="4"> 4</label>
+          <label class="chip"><input type="radio" name="useful" value="5"> 5 Very</label>
+        </div>
+      </fieldset>
+      <label>What's the one thing you'd change?<textarea name="change" rows="3"></textarea></label>
+      <label>Your name (optional)<input name="who" autocomplete="name"></label>
+
+      <div class="row mt">
+        <button class="btn" type="button" id="copy">Copy my answers</button>
+        <button class="btn ghost" type="button" id="download">Download as a file</button>
+        <span class="muted small" id="status" role="status"></span>
+      </div>
+      <p class="small muted">Then paste them in a text, email, or Teams message to Matthew.</p>
+      <pre class="answers-out" id="out" hidden></pre>
+    </form>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">Built by Matthew Glass · BMIS 235 Final Project</div>
+  </footer>
+  <script src="js/test.js"></script>
+</body>
+</html>

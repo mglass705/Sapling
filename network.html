@@ -37,13 +37,14 @@
       <div>
         <p class="kicker">Your canopy</p>
         <h1>Network map</h1>
-        <p class="muted">Lines show who introduced you to whom, and which firms people work at. Click anyone to see how you're connected.</p>
+        <p class="muted">Lines show who introduced you to whom, and which firms people work at. Click anyone to see how you're connected, or drag them to rearrange your map.</p>
       </div>
     </div>
 
     <div class="panel filters net-filters">
       <label>Industry<select id="f-industry"></select></label>
       <label class="check"><input type="checkbox" id="show-reach"> Show people to reach out to</label>
+      <button type="button" class="btn ghost small" id="reset-layout" hidden>Reset layout</button>
       <div class="legend" aria-label="Legend">
         <span><i class="dot you"></i>You</span>
         <span><i class="dot ongoing"></i>Ongoing</span>

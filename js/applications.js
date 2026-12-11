@@ -60,6 +60,28 @@
     ];
   }
 
+  const STEPS = ['Researching', 'Applied', 'Interviewing', 'Final round', 'Offer'];
+  const STEP_OF = { 'Researching': 0, 'Deciding whether to apply': 0, 'Applied': 1, 'Interviewing': 2, 'Final round done': 3, 'Offer': 4, 'Accepted': 4 };
+
+  function tracker(a) {
+    const closed = a.status === 'Not selected' || a.status === 'Declined';
+    const at = STEP_OF[a.status] != null ? STEP_OF[a.status] : 0;
+    const label = closed ? a.status : `Step ${at + 1} of ${STEPS.length}: ${STEPS[at]}`;
+    return `<div class="tracker${closed ? ' closed' : ''}" role="img" aria-label="${esc(label)}">${STEPS.map((st, i) =>
+      `<span class="tk${!closed && i <= at ? ' done' : ''}${!closed && i === at ? ' now' : ''}"><i></i><b>${esc(st)}</b></span>`).join('')}</div>`;
+  }
+
+  function coverAngle(a, people) {
+    const firm = esc(a.firm);
+    return `<details class="outline"><summary>Cover letter angle</summary>
+      <p class="small">Lead with a problem this team has and how you'd help, not a list of your traits.</p>
+      <ol class="small angle">
+        <li><strong>Their problem:</strong> what does ${firm}'s team, or the clients it serves, need help with right now? <a href="https://news.google.com/search?q=${encodeURIComponent('"' + a.firm + '" when:30d')}" target="_blank" rel="noopener">Recent ${firm} news</a></li>
+        <li><strong>Your proof:</strong> one thing you've done that shows you can help with it. Pull it from My work.</li>
+        <li><strong>Why them:</strong> ${people.length ? `mention what you learned from ${esc(people[0].name)}, and name them if they're okay with it.` : 'one specific thing about this firm that you could not say about any other.'}</li>
+      </ol></details>`;
+  }
+
   function card(a) {
     const people = peopleAt(a.firm);
     const toReach = peopleAt(a.firm, true);
@@ -69,6 +91,7 @@
         <button class="btn ghost small" type="button" data-edit="${esc(a.id)}" aria-label="Edit ${esc(a.firm)}">Edit</button></div>
       <h3>${esc(a.firm)}</h3>
       <p class="muted small">${esc([a.role, a.location].filter(Boolean).join(' · '))}</p>
+      ${tracker(a)}
       ${active ? when(a.deadline, 'Deadline') : ''}
       ${a.nextStep ? `<p class="small"><strong>Next:</strong> ${esc(a.nextStep)}</p>` : ''}
       ${active ? when(a.nextDate, 'Next step date') : ''}
@@ -80,7 +103,8 @@
       ${toReach.length ? `<details class="outline"><summary>${toReach.length} on your list to reach out to</summary><ul class="small">${toReach.slice(0, 8).map((c) =>
         `<li>${c.linkedin ? `<a href="${esc(c.linkedin)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)}${c.role ? `, ${esc(c.role)}` : ''}${c.connection ? ` <span class="muted">(${esc(c.connection)})</span>` : ''}</li>`).join('')}</ul>
         ${people.length ? '<p class="small muted">Ask the people you already know here to introduce you first.</p>' : ''}</details>` : ''}
-      ${active ? `<details class="outline"><summary>Prep for ${esc(a.firm)}</summary><ul class="small">${prepLinks(a).map(([l, u]) =>
+      ${active && (STEP_OF[a.status] || 0) < 2 ? coverAngle(a, people) : ''}
+      ${active ? `<details class="outline"><summary>${(STEP_OF[a.status] || 0) >= 2 ? 'Interview prep' : 'Research'} for ${esc(a.firm)}</summary><ul class="small">${prepLinks(a).map(([l, u]) =>
         `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join('')}</ul></details>` : ''}
       ${a.link ? `<p class="small"><a href="${esc(a.link)}" target="_blank" rel="noopener">Open posting</a></p>` : ''}
     </article>`;

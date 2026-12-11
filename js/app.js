@@ -6,6 +6,26 @@
   const PATHS = ['Investment banking', 'Wealth management', 'Consulting', 'Corporate finance', 'Accounting', 'Equity research',
     'Private equity or VC', 'Sales and trading', 'Real estate', 'Entrepreneurship'];
 
+  // Each sector chip has a search phrase tuned to pull useful market news, not generic listicles.
+  const SECTORS = {
+    'Industrials': 'industrials sector stocks',
+    'Financial institutions (FIG)': 'bank stocks financial institutions',
+    'Technology (TMT)': 'tech stocks earnings',
+    'Healthcare': 'healthcare stocks',
+    'Consumer and retail': 'consumer retail stocks',
+    'Food, beverage and ag': 'food beverage agriculture industry',
+    'Energy and power': 'energy stocks oil power',
+    'Real estate': 'commercial real estate market',
+    'Infrastructure': 'infrastructure investment',
+    'Aerospace and defense': 'aerospace defense stocks'
+  };
+  const SECTOR_MATCH = [
+    [/industrial/i, 'Industrials'], [/\bfig\b|financial inst|bank/i, 'Financial institutions (FIG)'], [/\btmt\b|tech/i, 'Technology (TMT)'],
+    [/health/i, 'Healthcare'], [/consumer|retail/i, 'Consumer and retail'], [/food|beverage|\bag\b|agri/i, 'Food, beverage and ag'],
+    [/energy|power|oil/i, 'Energy and power'], [/real estate/i, 'Real estate'], [/infrastructure/i, 'Infrastructure'], [/aero|defen/i, 'Aerospace and defense']
+  ];
+  const INTERVIEWED = ['Interviewing', 'Final round done', 'Offer'];
+
   const PLACES = ['Seattle, WA', 'New York, NY', 'San Francisco, CA', 'Los Angeles, CA', 'Chicago, IL', 'Boston, MA', 'Denver, CO',
     'Dallas, TX', 'Charlotte, NC', 'Portland, OR', 'Spokane, WA', 'Open to anywhere'];
 
@@ -89,6 +109,11 @@
     delete p.calls;
     p.resources = [...new Set((p.resources || []).map((r) => OLD_RESOURCE[r] || r))];
     if (!Array.isArray(p.places)) p.places = [];
+    if (!Array.isArray(p.sectorList)) {
+      const text = String(p.sectors || '');
+      p.sectorList = [...new Set(SECTOR_MATCH.filter(([re]) => re.test(text)).map(([, name]) => name))];
+      if (p.sectorList.length) p.sectors = '';
+    }
     if (!Array.isArray(p.resumeChecks)) {
       p.resumeChecks = [];
       p.noResume = p.resume === 'no';
@@ -110,6 +135,7 @@
       `<label class="chip"><input type="${type}" name="${name}" value="${esc(value)}">${esc(label || value)}</label>`;
     $('paths').innerHTML = PATHS.map((x) => chip('paths', x)).join('');
     $('places').innerHTML = PLACES.map((x) => chip('places', x)).join('');
+    $('sectors').innerHTML = Object.keys(SECTORS).map((x) => chip('sectorList', x)).join('');
     $('stages').innerHTML = STAGES.map((x) => chip('stages', x.id, x.label)).join('');
     $('resources').innerHTML = Object.keys(RESOURCES).map((x) => chip('resources', x)).join('');
     $('resume-items').innerHTML = RESUME_CHECKS.map((c) =>
@@ -136,7 +162,7 @@
     const f = $('profile-form');
     FIELDS.forEach((k) => { if (f.elements[k]) f.elements[k].value = p[k] != null ? p[k] : ''; });
     const set = (name, list) => f.querySelectorAll(`input[name="${name}"]`).forEach((i) => { i.checked = (list || []).includes(i.value); });
-    set('paths', p.paths); set('places', p.places); set('stages', p.stages); set('resources', p.resources); set('resumeChecks', p.resumeChecks);
+    set('paths', p.paths); set('places', p.places); set('sectorList', p.sectorList); set('stages', p.stages); set('resources', p.resources); set('resumeChecks', p.resumeChecks);
     f.elements.noResume.checked = !!p.noResume;
     updateResumeUI();
   }
@@ -148,6 +174,7 @@
     FIELDS.forEach((k) => { p[k] = (f.elements[k].value || '').trim(); });
     p.paths = checked('paths');
     p.places = checked('places');
+    p.sectorList = checked('sectorList');
     p.stages = checked('stages');
     p.resources = checked('resources');
     p.resumeChecks = checked('resumeChecks');
@@ -305,11 +332,12 @@
 
   function roundupTopics(p) {
     const list = [];
-    String(p.sectors || '').split(',').map((s) => s.trim()).filter(Boolean).forEach((s) => list.push(s.replace(/\s*\(.*?\)\s*/g, ' ').trim()));
-    data.applications.filter((a) => !CLOSED.includes(a.status) && a.status !== 'Deciding whether to apply').slice(0, 3)
-      .forEach((a) => list.push(a.firm));
-    (p.paths || []).slice(0, 1).forEach((x) => list.push(x));
-    return [...new Set(list)].slice(0, 6);
+    (p.sectorList || []).forEach((x) => list.push({ label: x, q: SECTORS[x] || x }));
+    String(p.sectors || '').split(/[;\n]/).map((x) => x.trim()).filter(Boolean).forEach((x) => list.push({ label: x, q: `${x} industry news` }));
+    data.applications.filter((a) => INTERVIEWED.includes(a.status)).slice(0, 3)
+      .forEach((a) => list.push({ label: a.firm, q: `"${a.firm.replace(/"/g, '')}"`, firm: true }));
+    const seen = new Set();
+    return list.filter((t) => !seen.has(t.label) && seen.add(t.label)).slice(0, 8);
   }
 
   function tiles(p, steps) {
@@ -321,7 +349,7 @@
     const chain = longestChain();
     return [
       { id: 'next', label: 'Next steps', title: plural(steps.length, 'next step'), body: steps.slice(0, 2).map(esc).join('<br><br>') || 'Nothing pressing. Nice work.', action: ['See all', '#next-panel'] },
-      { id: 'roundup', label: 'Roundup', title: 'Your roundup', body: `This week's headlines for ${esc(roundupTopics(p).slice(0, 3).join(', ') || 'your sectors')}.`, action: ['Read headlines', '#roundup-panel'] },
+      { id: 'roundup', label: 'Roundup', title: 'Your roundup', body: `This week's headlines for ${esc(roundupTopics(p).slice(0, 3).map((t) => t.label).join(', ') || 'your sectors')}.`, action: ['Read headlines', '#roundup-panel'] },
       { id: 'contacts', label: 'Contacts', title: plural(data.contacts.length, 'contact'), body: data.contacts.length ? `${talked.length} you've talked to, ${data.contacts.length - talked.length} to reach out to.` : 'Add the people you have met, or import a spreadsheet.', action: ['Open Contacts', 'contacts.html'] },
       { id: 'network', label: 'Network map', title: 'Your network', body: talked.length ? `${plural(talked.length, 'person', 'people')} across ${plural(firms.size, 'firm')}.${chain.length > 2 ? `<br>Longest intro chain: You → ${chain.map(esc).join(' → ')}` : ''}` : 'Your map grows as you talk to people.', action: ['Open the map', 'network.html'] },
       { id: 'applications', label: 'Applications', title: plural(data.applications.length, 'application'), body: data.applications.length ? `${active.length} still open.${nextApp ? `<br>Next: ${esc(nextApp.firm)}, ${esc(nextApp.nextStep)}` : ''}` : 'Track where you applied and what is due.', action: ['Open Applications', 'applications.html'] },
@@ -348,29 +376,30 @@
     return h < 1 ? 'just now' : h < 24 ? `${h}h ago` : `${Math.round(h / 24)}d ago`;
   };
 
-  async function loadHeadlines(q) {
+  async function loadHeadlines(t) {
     const box = $('headlines');
-    const fallback = `<li class="muted">Headlines couldn't load right now. <a href="https://news.google.com/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">See ${esc(q)} on Google News</a>.</li>`;
+    const fallback = `<li class="muted">No fresh headlines came back for ${esc(t.label)} right now. <a href="https://news.google.com/search?q=${encodeURIComponent(t.q + ' when:7d')}" target="_blank" rel="noopener">See this week's on Google News</a>.</li>`;
     const draw = (items) => {
       box.innerHTML = items.slice(0, 6).map((i) =>
-        `<li class="grow-row"><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a><span class="muted small">${esc([i.source, ago(i.date)].filter(Boolean).join(' · '))}</span></li>`).join('');
+        `<li class="grow-row"><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a><span class="muted small">${esc([i.source, ago(i.date)].filter(Boolean).join(' · '))}</span></li>`).join('')
+        + (t.firm ? `<li class="muted small">You've interviewed here, so bring one of these up as a question in your next conversation with the team.</li>` : '');
     };
-    const cacheKey = 'sapling.news.' + q;
+    const cacheKey = 'sapling.news2.' + t.q;
     try {
       const hit = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
       if (hit && Date.now() - hit.t < 30 * 60000) { draw(hit.items); return; }
     } catch (e) { /* no cache */ }
     if (location.protocol === 'file:') { box.innerHTML = fallback; return; }
-    box.innerHTML = '<li class="muted">Loading headlines...</li>';
+    box.innerHTML = '<li class="muted">Loading this week\'s headlines...</li>';
     try {
-      const r = await fetch('/api/news?q=' + encodeURIComponent(q));
+      const r = await fetch('/api/news?q=' + encodeURIComponent(t.q));
       if (!r.ok) throw new Error('bad');
       const j = await r.json();
       if (!j.items || !j.items.length) throw new Error('empty');
       try { sessionStorage.setItem(cacheKey, JSON.stringify({ t: Date.now(), items: j.items })); } catch (e) { /* ignore */ }
-      if (topic === q) draw(j.items);
+      if (topic === t.label) draw(j.items);
     } catch (e) {
-      if (topic === q) box.innerHTML = fallback;
+      if (topic === t.label) box.innerHTML = fallback;
     }
   }
 
@@ -378,13 +407,13 @@
     const topics = roundupTopics(p);
     if (!topics.length) {
       $('topics').innerHTML = '';
-      $('headlines').innerHTML = '<li class="muted">Add the sectors you follow to your profile to get a roundup.</li>';
+      $('headlines').innerHTML = '<li class="muted">Pick the sectors you follow in your profile to get a roundup.</li>';
       return;
     }
-    if (!topics.includes(topic)) topic = topics[0];
+    if (!topics.some((t) => t.label === topic)) topic = topics[0].label;
     $('topics').innerHTML = topics.map((t) =>
-      `<button type="button" class="chip${t === topic ? ' on' : ''}" role="tab" aria-selected="${t === topic}" data-topic="${esc(t)}">${esc(t)}</button>`).join('');
-    loadHeadlines(topic);
+      `<button type="button" class="chip${t.label === topic ? ' on' : ''}${t.firm ? ' firm-chip' : ''}" role="tab" aria-selected="${t.label === topic}" data-topic="${esc(t.label)}">${esc(t.label)}${t.firm ? ' <span class="tagline">interviewed</span>' : ''}</button>`).join('');
+    loadHeadlines(topics.find((t) => t.label === topic));
   }
 
   function renderLobby() {
@@ -409,7 +438,7 @@
       ['Resume', resumeStatus(p).label],
       ['Experience', exp ? plural(exp, 'entry', 'entries') : 'Not added'],
       ['Open to working in', places || 'Not set'],
-      ['Sectors', p.sectors || 'Not set'],
+      ['Sectors', (p.sectorList || []).concat(p.sectors ? [p.sectors] : []).join(', ') || 'Not set'],
       ['Hometown', p.hometown || 'Not set']
     ].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
 

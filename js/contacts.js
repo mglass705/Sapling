@@ -119,7 +119,7 @@
 
   const ADVICE = /recommend|advice|advised|suggest|told me|takeaway|should|offered|referred|introduc|consider|get .* experience/i;
   function adviceFrom(notes) {
-    const sentences = String(notes || '').match(/[^.!?]+[.!?]?/g) || [];
+    const sentences = String(notes || '').split(/\n+|(?<=[.!?])\s+/).map((x) => x.replace(/^[-•*\s]+/, '').trim()).filter((x) => x && !/:$/.test(x));
     const hit = sentences.map((x) => x.trim()).find((x) => ADVICE.test(x));
     return hit || '';
   }
@@ -179,11 +179,52 @@ ${(p.name || '').split(/\s+/)[0] || '[Your name]'}`;
     });
   }
 
+  // ---- Tidy notes: AI when it's switched on, simple sorting rules otherwise ----
+  const SORT = [
+    ['Advice they gave', /recommend|advice|advised|suggest|should|told me|takeaway|consider|make sure|focus on|tip/i],
+    ['People or intros mentioned', /introduc|referred|intro to|connect(?:ed)? me|put me in touch|knows /i],
+    ['Next steps', /follow up|next step|coffee|send (?:my|him|her|them)|email|meet up|reach out|plan to|over (?:winter|summer|thanksgiving) break|will /i]
+  ];
+  function tidyLocal(notes) {
+    const parts = String(notes).split(/\n+|(?<=[.!?])\s+|;\s*/).map((x) => x.replace(/^[-•*\s]+/, '').trim()).filter((x) => x.length > 2);
+    const groups = { 'What we talked about': [] };
+    SORT.forEach(([h]) => { groups[h] = []; });
+    parts.forEach((x) => {
+      const line = x.charAt(0).toUpperCase() + x.slice(1).replace(/\s+/g, ' ');
+      const hit = SORT.find(([, re]) => re.test(line));
+      groups[hit ? hit[0] : 'What we talked about'].push(line.replace(/[.!]?$/, '.'));
+    });
+    return Object.entries(groups).filter(([, v]) => v.length).map(([h, v]) => `${h}:\n${v.map((x) => '- ' + x).join('\n')}`).join('\n\n');
+  }
+
+  async function tidyNotes() {
+    const f = $('contact-form');
+    const notes = f.elements.notes.value.trim();
+    if (!notes) { $('tidy-note').textContent = 'Type some notes first.'; return; }
+    $('tidy').disabled = true;
+    $('tidy-note').textContent = 'Tidying...';
+    let out = '', how = '';
+    if (location.protocol !== 'file:') {
+      try {
+        const r = await fetch('/api/tidy', { method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ notes, name: f.elements.name.value, role: f.elements.role.value, firm: f.elements.firm.value }) });
+        if (r.ok) { out = (await r.json()).notes || ''; how = 'Tidied by AI. Check it says what you meant before using it.'; }
+      } catch (e) { /* fall back below */ }
+    }
+    if (!out) { out = tidyLocal(notes); how = "Sorted with Sapling's built-in rules (AI tidying isn't switched on yet). Check it before using it."; }
+    $('tidy-how').textContent = how;
+    $('tidy-out').textContent = out;
+    $('tidy-preview').hidden = false;
+    $('tidy').disabled = false;
+    $('tidy-note').textContent = 'Sorts your notes into what you talked about, advice, intros and next steps.';
+  }
+
   function openForm(c) {
     const f = $('contact-form');
     f.reset();
     editingId = c ? c.id : null;
     $('form-title').textContent = c ? `Edit ${c.name}` : 'Add a contact';
+    $('tidy-preview').hidden = true;
     $('delete').hidden = !c;
     $('form-error').hidden = true;
     if (c) Object.keys(c).forEach((k) => { if (f.elements[k]) f.elements[k].value = c[k] || ''; });
@@ -284,6 +325,9 @@ ${(p.name || '').split(/\s+/)[0] || '[Your name]'}`;
     render();
 
     $('add').addEventListener('click', () => openForm(null));
+    $('tidy').addEventListener('click', tidyNotes);
+    $('tidy-use').addEventListener('click', () => { $('contact-form').elements.notes.value = $('tidy-out').textContent; $('tidy-preview').hidden = true; });
+    $('tidy-keep').addEventListener('click', () => { $('tidy-preview').hidden = true; });
     $('cancel').addEventListener('click', () => { $('contact-form').hidden = true; });
     $('contact-form').addEventListener('submit', saveForm);
     $('contact-form').elements.name.addEventListener('input', () => { $('form-error').hidden = true; });

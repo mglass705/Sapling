@@ -53,8 +53,13 @@
           </label>
           <label>Major or concentration<input name="major" placeholder="Finance, MIS concentration"></label>
           <label>Hometown<input name="hometown" placeholder="Bellevue, WA"></label>
-          <label>Sectors you follow or want to cover<input name="sectors" placeholder="Industrials, FIG, food, beverage and ag"></label>
         </div>
+
+        <fieldset>
+          <legend>Sectors you follow or want to cover <span class="hint">These drive your roundup. Pick any.</span></legend>
+          <div class="chips" id="sectors"></div>
+          <label class="mt">Other sectors?<input name="sectors" placeholder="Separate with semicolons: Shipping; Semiconductors"></label>
+        </fieldset>
 
         <fieldset>
           <legend>Where you'd like to work <span class="hint">Internships or after graduation. Pick any.</span></legend>
@@ -145,7 +150,7 @@
 
       <section class="panel" id="roundup-panel">
         <h2>Your roundup</h2>
-        <p class="muted small">This week's headlines for your sectors and the firms you're applying to. Pick one to bring up on your next call.</p>
+        <p class="muted small">Headlines from the last 10 days for your sectors, plus firms once you've interviewed there. Pick one to bring up on your next call.</p>
         <div class="chips" id="topics" role="tablist" aria-label="Roundup topics"></div>
         <ul class="headlines" id="headlines"></ul>
       </section>

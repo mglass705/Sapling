@@ -36,10 +36,15 @@
     const showReach = $('show-reach').checked;
     const people = data.contacts.filter((c) => (!ind || c.industry === ind) && (showReach || c.status !== 'to-reach'));
     const nodes = [{ id: 'you', kind: 'you', label: (data.profile && data.profile.name.split(' ')[0]) || 'You', x: W / 2, y: H / 2, fixed: true }];
+    const saved = data.mapPositions || {};
+    // Same starting spots every visit (from each id), so the map doesn't reshuffle when you come back.
+    const jitter = (id, k) => { let h = 2166136261; for (const ch of id + k) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) / 4294967295) - 0.5; };
+    const place = (n) => { const p = saved[n.id]; if (p && isFinite(p.x) && isFinite(p.y)) { n.x = p.x; n.y = p.y; n.fixed = true; } return n; };
+    place(nodes[0]);
     const links = [];
     const index = {};
     people.forEach((c) => {
-      const n = { id: c.id, kind: c.status, label: c.name, c, x: W / 2 + (Math.random() - 0.5) * 400, y: H / 2 + (Math.random() - 0.5) * 300 };
+      const n = place({ id: c.id, kind: c.status, label: c.name, c, x: W / 2 + jitter(c.id, 'x') * 400, y: H / 2 + jitter(c.id, 'y') * 300 });
       nodes.push(n); index[c.id] = n;
     });
     const firms = {};
@@ -50,7 +55,7 @@
     });
     Object.entries(firms).forEach(([k, f]) => {
       if (f.members.length < 2 && f.members[0].status !== 'to-reach') return;
-      const n = { id: 'firm:' + k, kind: 'firm', label: f.label, members: f.members, x: W / 2 + (Math.random() - 0.5) * 500, y: H / 2 + (Math.random() - 0.5) * 360 };
+      const n = place({ id: 'firm:' + k, kind: 'firm', label: f.label, members: f.members, x: W / 2 + jitter(k, 'x') * 500, y: H / 2 + jitter(k, 'y') * 360 });
       nodes.push(n); index[n.id] = n;
       f.members.forEach((c) => links.push({ s: n, t: index[c.id], kind: 'firm' }));
     });
@@ -133,7 +138,7 @@
     const gl = el('g', {}, svg);
     graph.links.forEach((l) => {
       const d = Math.max(depth.get(l.s.id), depth.get(l.t.id));
-      el('line', { x1: l.s.x, y1: l.s.y, x2: l.t.x, y2: l.t.y, class: 'edge grow-line ' + l.kind, pathLength: 1, style: `animation-delay:${(d - 1) * step + 0.15}s` }, gl);
+      l.el = el('line', { x1: l.s.x, y1: l.s.y, x2: l.t.x, y2: l.t.y, class: 'edge grow-line ' + l.kind, pathLength: 1, style: `animation-delay:${(d - 1) * step + 0.15}s` }, gl);
     });
     const gn = el('g', {}, svg);
     graph.nodes.forEach((n) => {
@@ -149,9 +154,54 @@
       const title = el('title', {}, g);
       title.textContent = n.kind === 'firm' ? `${n.label} (${n.members.length})` : n.label;
       const pick = () => select(n, graph);
-      outer.addEventListener('click', pick);
+      n.el = outer;
+      outer.addEventListener('pointerdown', (e) => startDrag(e, n, graph, svg));
       outer.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
     });
+  }
+
+  // Drag anyone to rearrange the map. Connections stay the same; the branches stretch to follow.
+  function svgPoint(svg, e) {
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+
+  function startDrag(e, n, graph, svg) {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    const p0 = svgPoint(svg, e);
+    const off = { x: n.x - p0.x, y: n.y - p0.y };
+    const lines = graph.links.filter((l) => l.s === n || l.t === n);
+    let moved = false;
+    const move = (ev) => {
+      const p = svgPoint(svg, ev);
+      if (!moved && Math.hypot(p.x - p0.x, p.y - p0.y) < 4) return;
+      if (!moved) { moved = true; const sp = n.el.querySelector('.sprout'); if (sp) sp.classList.remove('sprout'); n.el.parentNode.appendChild(n.el); n.el.classList.add('dragging'); lines.forEach((l) => l.el.classList.remove('grow-line')); }
+      n.x = p.x + off.x; n.y = p.y + off.y;
+      n.el.setAttribute('transform', `translate(${n.x},${n.y})`);
+      lines.forEach((l) => {
+        if (l.s === n) { l.el.setAttribute('x1', n.x); l.el.setAttribute('y1', n.y); }
+        if (l.t === n) { l.el.setAttribute('x2', n.x); l.el.setAttribute('y2', n.y); }
+      });
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      n.el.classList.remove('dragging');
+      if (moved) {
+        data.mapPositions = data.mapPositions || {};
+        data.mapPositions[n.id] = { x: Math.round(n.x), y: Math.round(n.y) };
+        Sapling.save(data);
+        $('reset-layout').hidden = false;
+      } else {
+        select(n, graph);
+      }
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
   }
 
   function select(n, graph) {
@@ -199,6 +249,13 @@
     render();
     $('f-industry').addEventListener('change', render);
     $('show-reach').addEventListener('change', render);
+    $('reset-layout').hidden = !data.mapPositions || !Object.keys(data.mapPositions).length;
+    $('reset-layout').addEventListener('click', () => {
+      delete data.mapPositions;
+      Sapling.save(data);
+      $('reset-layout').hidden = true;
+      render();
+    });
   }
 
   init();

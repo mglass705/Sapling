@@ -49,6 +49,14 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 - [changed] Resources: "LinkedIn Learning" became LinkedIn; Handshake became "your school's job platform" (like ZagsIgnite); retitled "Resources available to you".
 - [idea] LinkedIn autofill: LinkedIn only shares profile data with approved partners, so for now, save your LinkedIn profile as a PDF and upload it like a resume.
 
+**Second round of testing (Dec 10):**
+- [fixed] Roundup headlines were months old and sometimes off topic. Sapling now asks three news sources at once, keeps only stories from the last 10 days, drops repeats, and fixes garbled source names.
+- [changed] Sectors are now checkboxes, so the roundup searches each one cleanly.
+- [changed] Firms only show up in the roundup once you've landed an interview there. Before that, the Applications page shows how far along you are and helps with a cover letter angle: a problem the team has and how you'd help.
+- [built] A 5-step progress bar on every application (Researching, Applied, Interviewing, Final round, Offer).
+- [built] Drag people around the network map. Connections stay put, the layout is remembered, and "Reset layout" puts it back.
+- [built] "Tidy my notes" sorts messy call notes into what you talked about, advice, people mentioned, and next steps. You see it first and choose whether to use it. It can use AI if an API key is added; otherwise it uses built-in rules.
+
 ## Who made what
 **I decided:**
 - The problem, and the name Sapling.

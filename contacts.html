@@ -63,7 +63,13 @@
         <label>Next step date<input name="nextDate" type="date"></label>
         <label>LinkedIn<input name="linkedin" type="url" placeholder="https://www.linkedin.com/in/..."></label>
       </div>
-      <label class="mt">Notes from your calls<textarea name="notes" rows="4" placeholder="What you talked about, advice they gave, things to bring up next time"></textarea></label>
+      <label class="mt">Notes from your calls<textarea name="notes" rows="6" placeholder="Type it however it comes out: what you talked about, advice they gave, who they mentioned, what's next"></textarea></label>
+      <div class="row tidy-row"><button class="btn ghost small" type="button" id="tidy">Tidy notes</button><span class="muted small" id="tidy-note">Sorts your notes into what you talked about, advice, intros and next steps.</span></div>
+      <div class="panel tidy-preview" id="tidy-preview" hidden>
+        <p class="small muted" id="tidy-how"></p>
+        <pre id="tidy-out"></pre>
+        <div class="row"><button class="btn small" type="button" id="tidy-use">Use this</button><button class="btn ghost small" type="button" id="tidy-keep">Keep mine</button></div>
+      </div>
       <p class="error" id="form-error" role="alert" hidden></p>
       <div class="row mt">
         <button class="btn" type="submit">Save contact</button>

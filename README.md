@@ -39,6 +39,16 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 - [idea] Paste a firm's website link and Sapling pulls the key facts, then asks how you want to use them.
 - [principle] Sapling is only as good as what it can read from your files, links, and accounts, and it has to do that securely. Data stays in your own browser by default; any account connection must use a real sign-in, never a stored password.
 
+**Changes from Matthew's own testing (Dec 10):**
+- [fixed] Pressing Enter in a text box saved and closed the form. Now it moves to the next field, on every form.
+- [changed] "Where are you in the process" allowed one answer, which was too black and white. Now you pick everything that's true (networking, applying, interviewing, waiting, and more).
+- [changed] "Do you have a resume?" was too vague. Now an 8-point resume check, with free templates (WSO, M&I, McCombs) and tailoring tips for each career path.
+- [built] Upload your resume PDF: Sapling reads it in your browser, auto-checks what it can (one page, action verbs, numbers, education first, skills), fills in your experience, and saves the file in My work.
+- [changed] Asking for a networking call count felt intrusive and nobody knows it offhand. Sapling now counts the people you've talked to from your Contacts.
+- [built] "Where you'd like to work" for internships and after graduation, so Sapling can point out cities where you don't know anyone yet.
+- [changed] Resources: "LinkedIn Learning" became LinkedIn; Handshake became "your school's job platform" (like ZagsIgnite); retitled "Resources available to you".
+- [idea] LinkedIn autofill: LinkedIn only shares profile data with approved partners, so for now, save your LinkedIn profile as a PDF and upload it like a resume.
+
 ## Who made what
 **I decided:**
 - The problem, and the name Sapling.

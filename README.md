@@ -102,7 +102,7 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 **I decided:**
 - The problem, and the name Sapling.
 - The logo direction: a sapling whose stem is a rising chart line.
-- My three-line problem statement and the "Did it work?" section, written without AI.
+- My three-line problem statement, the "Did it work?" section, and the presentation Takeaways, written without AI.
 
 **Claude Code (Anthropic's Claude) built:**
 - The HTML, CSS, JavaScript, and logo artwork.

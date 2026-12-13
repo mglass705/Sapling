@@ -95,6 +95,9 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 - [built] Contacts spots a person entered twice and offers to merge them, keeping the newest details and both sets of notes.
 - [fixed] Bone meal now handles job changes: "moved to a new firm as associate" updates their firm and title and keeps the old job in their notes.
 
+**Presentation (Dec 12):**
+- [built] The presentation is a page of the site, showcase.html, laid out like Dr. Correia's sample: a home slide with my name and my three problem lines (copied in from the home page, so they're only written once), a Solution card that opens the live Sapling, and Takeaways in my own words. Every page of Sapling shows a "Back to presentation" button when opened from it. Arrow keys move between parts, F goes full screen, and a timer keeps me near two minutes.
+
 ## Who made what
 **I decided:**
 - The problem, and the name Sapling.

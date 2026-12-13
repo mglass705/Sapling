@@ -48,6 +48,20 @@
   }
   window.addEventListener('storage', function (e) { if (e.key === KEY) { apply(pref()); sync(); } });
 
+  // Opened from the Showcase? Remember it for this visit and offer a way back.
+  try { if (/[?&]from=showcase\b/.test(location.search)) sessionStorage.setItem('sapling.fromShow', '1'); } catch (e) { /* fine */ }
+  document.addEventListener('DOMContentLoaded', function () {
+    var fromShow = false;
+    try { fromShow = sessionStorage.getItem('sapling.fromShow') === '1'; } catch (e) { fromShow = false; }
+    if (fromShow && !document.body.classList.contains('show')) {
+      var back = document.createElement('a');
+      back.href = 'showcase.html#home';
+      back.className = 'back-to-show';
+      back.textContent = '← Back to presentation';
+      back.addEventListener('click', function () { try { sessionStorage.removeItem('sapling.fromShow'); } catch (e) { /* fine */ } });
+      document.body.appendChild(back);
+    }
+  });
   document.addEventListener('DOMContentLoaded', function () {
     var head = document.querySelector('.site-head .wrap');
     if (!head || root.hasAttribute('data-stage')) return;

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!--
+  Author: Matthew Glass
+  GU username: mglass2
+  Course: BMIS 235 Final Project
+  Page: Showcase. The in-class presentation, laid out like Dr. Correia's sample: a home slide with
+  the three problem lines, a Solution card that opens the live tool, and Takeaways. The problem
+  lines are read from the home page so they stay in Matthew's own words in one place.
+  Written by Claude Code (AI) at Matthew's direction.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="author" content="Matthew Glass">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#050907">
+  <title>Showcase | Sapling</title>
+  <meta name="description" content="Sapling, presented: the problem, the live solution, and takeaways.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="show">
+  <header class="show-bar">
+    <a class="brand" href="index.html"><img src="img/logo.svg" alt="">Sapling</a>
+    <span class="show-count" id="count" aria-live="polite"></span>
+    <span class="show-timer" id="timer" title="Time since you started (press T to reset)">0:00</span>
+    <button type="button" class="btn ghost small" id="full">Full screen</button>
+    <a class="btn ghost small" href="index.html">Exit</a>
+  </header>
+
+  <main class="show-stage" id="stage">
+    <!-- Home: same order as Dr. Correia's sample. The three problem lines are copied in from the home page (Matthew's words). -->
+    <section class="scene" id="home" aria-label="Home">
+      <div class="show-home">
+        <div class="show-title">
+          <img class="hero-logo" src="img/logo.svg" alt="" width="64" height="64">
+          <div><p class="show-name">Matthew Glass</p><p class="show-by">BMIS 235 · Final Project · Sapling</p></div>
+        </div>
+        <dl class="show-lines" id="problem"><div><dt>Loading...</dt></div></dl>
+        <div class="show-cards">
+          <a class="demo-tile big" href="#solution" data-go="1"><b>The solution →</b><span>Sapling, live: the real thing, working on the real problem</span></a>
+          <a class="demo-tile big" href="#takeaways" data-go="2"><b>Takeaways →</b><span>What this made me think, the biggest lesson, the hardest part</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="solution" aria-label="The solution">
+      <p class="kicker">The solution</p>
+      <h2 class="show-h">Sapling: one place that turns your recruiting into next steps</h2>
+      <a class="open-live" href="app.html?from=showcase"><span>Open Sapling</span><small>sapling.mglass2.workers.dev</small></a>
+      <div class="show-demo">
+        <a class="demo-tile" href="app.html?from=showcase#dump-panel"><b>Bone meal</b><span>Type or attach anything, check it, add it</span></a>
+        <a class="demo-tile" href="contacts.html?from=showcase"><b>Contacts</b><span>Plan a follow-up from your notes</span></a>
+        <a class="demo-tile" href="applications.html?from=showcase"><b>Applications</b><span>How far along, and who you know there</span></a>
+        <a class="demo-tile" href="network.html?from=showcase"><b>Network map</b><span>Your recruiting as one 3D web</span></a>
+      </div>
+      <p class="show-note">Every page of Sapling shows a "Back to presentation" button when you open it from here. It uses what's saved in this browser; to show the made-up demo people, load them from the Lobby first, after downloading a backup of your own.</p>
+      <a class="link-btn show-back" href="#home" data-go="0">← Back to home</a>
+    </section>
+
+    <!-- TAKEAWAYS: Matthew's own words. Claude does not edit this section. -->
+    <section class="scene" id="takeaways" aria-label="Takeaways">
+      <p class="kicker">Takeaways</p>
+      <dl class="show-lines">
+        <div><dt>What did this make you think?</dt><dd class="placeholder">Matthew writes this himself.</dd></div>
+        <div><dt>The biggest lesson</dt><dd class="placeholder">Matthew writes this himself.</dd></div>
+        <div><dt>The hardest part</dt><dd class="placeholder">Matthew writes this himself.</dd></div>
+      </dl>
+      <a class="link-btn show-back" href="#home" data-go="0">← Back to home</a>
+    </section>
+  </main>
+
+  <nav class="show-nav" aria-label="Move between parts">
+    <button type="button" class="btn ghost small" id="prev" aria-label="Previous">←</button>
+    <div class="show-dots" id="dots"></div>
+    <button type="button" class="btn small" id="next" aria-label="Next">→</button>
+  </nav>
+
+  <script src="js/showcase.js" defer></script>
+</body>
+</html>

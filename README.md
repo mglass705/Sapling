@@ -96,13 +96,13 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 - [fixed] Bone meal now handles job changes: "moved to a new firm as associate" updates their firm and title and keeps the old job in their notes.
 
 **Presentation (Dec 12):**
-- [built] The presentation is a page of the site, showcase.html, laid out like Dr. Correia's sample: a home slide with my name and my three problem lines (copied in from the home page, so they're only written once), a Solution card that opens the live Sapling, and Takeaways in my own words. Every page of Sapling shows a "Back to presentation" button when opened from it. Arrow keys move between parts, F goes full screen, and a timer keeps me near two minutes.
+- [built] The presentation is a page of the site, showcase.html, laid out like Dr. Correia's sample: a home slide with my name and my three problem lines (copied in from the home page, so they're only written once), a Solution card that opens the live Sapling, and Takeaways. Every page of Sapling shows a "Back to presentation" button when opened from it. Arrow keys move between parts, F goes full screen, and a timer keeps me near two minutes.
 
 ## Who made what
 **I decided:**
 - The problem, and the name Sapling.
 - The logo direction: a sapling whose stem is a rising chart line.
-- My three-line problem statement (I wrote two drafts; Claude merged and tightened them at my request), plus the "Did it work?" section and the presentation Takeaways in my own words.
+- My three-line problem statement (I wrote two drafts; Claude merged and tightened them at my request), plus the presentation Takeaways (my words, tightened the same way) and the "Did it work?" section.
 
 **Claude Code (Anthropic's Claude) built:**
 - The HTML, CSS, JavaScript, and logo artwork.

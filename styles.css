@@ -568,3 +568,10 @@ body.show { overflow: hidden; height: 100vh; height: 100dvh; display: grid; grid
 .back-to-show:hover { color: var(--accent-ink); }
 body.full .back-to-show { bottom: 70px; }
 @media (max-width: 760px) { .show-cards { grid-template-columns: 1fr; } }
+
+/* Demo mode strip */
+.demo-bar { position: sticky; top: 0; z-index: 30; display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 16px; background: var(--gold); color: #1d1300; font-size: 14px; text-align: center; }
+.demo-bar button { font: inherit; font-weight: 800; border: 0; border-radius: 999px; padding: 4px 14px; background: #1d1300; color: #fff; cursor: pointer; }
+body.in-demo .site-head { top: 48px; }
+body.full.in-demo .demo-bar { position: fixed; left: 0; right: 0; }
+body.full.in-demo .site-head { top: 52px; }

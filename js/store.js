@@ -4,8 +4,23 @@
   Author: Matthew Glass (mglass2). Written by Claude Code (AI) at Matthew's direction.
 */
 const Sapling = (() => {
-  const KEY = 'sapling.v1';
+  // Your own data and the demo live in separate places, so trying the demo can never touch yours.
+  // Demo mode lasts for this browser tab only; closing the tab or pressing "Exit demo" ends it.
+  const REAL = 'sapling.v1', DEMO = 'sapling.demo', PREV = 'sapling.v1.before-load';
+  const isDemo = () => { try { return sessionStorage.getItem('sapling.mode') === 'demo'; } catch (e) { return false; } };
+  const KEY = isDemo() ? DEMO : REAL;
   const empty = () => ({ profile: null, contacts: [], applications: [], library: [], updated: null });
+
+  function enterDemo(sample) {
+    try { sessionStorage.setItem('sapling.mode', 'demo'); localStorage.setItem(DEMO, JSON.stringify(Object.assign(empty(), sample, { sample: true, updated: new Date().toISOString() }))); } catch (e) { return false; }
+    return true;
+  }
+  function exitDemo() { try { sessionStorage.removeItem('sapling.mode'); } catch (e) { /* fine */ } }
+  // One step back: the data that was here before a backup was loaded over it
+  function hasPrevious() { try { return !isDemo() && !!localStorage.getItem(PREV); } catch (e) { return false; } }
+  function restorePrevious() {
+    try { const old = localStorage.getItem(PREV); if (!old) return false; localStorage.setItem(PREV, localStorage.getItem(REAL) || ''); localStorage.setItem(REAL, old); return true; } catch (e) { return false; }
+  }
 
   function load() {
     try {
@@ -76,6 +91,8 @@ const Sapling = (() => {
       try { await putFile(id, await (await fetch(files[id])).blob()); } catch (e) { /* skip */ }
     }
     const data = Object.assign(empty(), parsed);
+    delete data.sample;
+    try { const cur = localStorage.getItem(KEY); if (cur && KEY === REAL) localStorage.setItem(PREV, cur); } catch (e) { /* fine */ }
     save(data);
     return data;
   }
@@ -138,5 +155,16 @@ const Sapling = (() => {
   window.addEventListener('storage', (e) => { if (e.key === KEY) freshen(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(); });
 
-  return { load, save, exportFile, importFile, esc, empty, putFile, getFile, delFile, noEnterSubmit, metro };
+  // A strip across every page while you're in the demo
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!isDemo()) return;
+    const bar = document.createElement('div');
+    bar.className = 'demo-bar';
+    bar.innerHTML = '<span><strong>Demo:</strong> made-up people. Your own Sapling is saved separately and untouched.</span> <button type="button">Exit demo</button>';
+    bar.querySelector('button').addEventListener('click', () => { exitDemo(); location.href = 'app.html'; });
+    document.body.prepend(bar);
+    document.body.classList.add('in-demo');
+  });
+
+  return { load, save, exportFile, importFile, esc, empty, putFile, getFile, delFile, noEnterSubmit, metro, isDemo, enterDemo, exitDemo, hasPrevious, restorePrevious };
 })();

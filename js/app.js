@@ -428,7 +428,11 @@
     const p = data.profile;
     const first = p.name.split(/\s+/)[0] || p.name;
     $('hello').textContent = `Hi, ${first}`;
-    $('sample-note').hidden = !data.sample;
+    // Old versions saved the demo over a student's own data. If that happened here, say how to get it back.
+    const overwritten = data.sample && !Sapling.isDemo();
+    $('sample-note').hidden = !overwritten;
+    if (overwritten) $('sample-note').innerHTML = 'This browser is showing the demo where your own Sapling should be. Load your backup under "Keep your data safe" below to bring yours back.';
+    $('undo-load').hidden = !Sapling.hasPrevious();
     const bits = [p.school, p.gradYear ? `Class of ${p.gradYear}` : '', p.major].filter(Boolean);
     const allPaths = (p.paths || []).concat(p.otherPaths ? [p.otherPaths] : []);
     $('summary').textContent = bits.join(' · ') + (allPaths.length ? ` · Interested in ${allPaths.join(', ')}` : '');
@@ -472,7 +476,6 @@
   }
 
   function loadSample() {
-    if ((data.contacts.length || data.profile) && !data.sample && !confirm('Load sample data? It replaces what is in this browser. Download a backup first if you want to keep it.')) return;
     fetch('sample-data.json').then((r) => r.json()).then((sample) => {
       const anchor = sample.anchor;
       delete sample.anchor;
@@ -481,9 +484,9 @@
         const days = Math.round((today - new Date(anchor + 'T12:00:00')) / 86400000);
         shiftDates(sample, days);
       }
-      data = Object.assign(Sapling.empty(), sample);
-      Sapling.save(data);
-      show('lobby');
+      // The demo goes in its own place (see store.js), then this tab reloads into demo mode
+      if (!Sapling.enterDemo(sample)) { $('form-error').textContent = "Couldn't start the demo in this browser."; $('form-error').hidden = false; return; }
+      location.replace('app.html');
     }).catch(() => { $('form-error').textContent = "Couldn't load the sample data. Try again on the live site."; $('form-error').hidden = false; });
   }
 
@@ -576,9 +579,15 @@
     });
 
     // Bone meal (dump.js) saves straight to storage, then asks the Lobby to redraw
+    $('undo-load').addEventListener('click', () => {
+      if (!confirm('Go back to what was here before you loaded that backup?')) return;
+      if (Sapling.restorePrevious()) location.reload();
+    });
     window.addEventListener('sapling:changed', () => { data = Sapling.load(); if (data.profile) renderLobby(); });
+    // "Start your own" always means your own data, never the demo
+    if (/[?&]start\b/.test(location.search) && Sapling.isDemo()) { Sapling.exitDemo(); location.replace('app.html'); return; }
     const hash = location.hash;
-    if (hash === '#demo') { history.replaceState(null, '', 'app.html'); show(data.profile ? 'lobby' : 'setup'); loadSample(); return; }
+    if (hash === '#demo') { history.replaceState(null, '', 'app.html'); if (Sapling.isDemo()) { show('lobby'); return; } loadSample(); return; }
     if (hash === '#profile' && data.profile) { history.replaceState(null, '', 'app.html'); $('edit-profile').click(); return; }
     if (hash === '#resume' && data.profile) { history.replaceState(null, '', 'app.html'); $('edit-profile').click(); setTimeout(() => $('resume-box').scrollIntoView({ block: 'start' }), 50); return; }
     show(data.profile ? 'lobby' : 'setup');

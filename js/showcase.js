@@ -7,7 +7,12 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const scenes = [...document.querySelectorAll('.scene')];
-  let at = 0, started = 0;
+  // The timer keeps running while you're out demoing the live site, and picks back up when you return
+  const T_KEY = 'sapling.showStart';
+  const getStart = () => { try { return Number(sessionStorage.getItem(T_KEY)) || 0; } catch (e) { return 0; } };
+  const setStart = (v) => { try { if (v) sessionStorage.setItem(T_KEY, String(v)); else sessionStorage.removeItem(T_KEY); } catch (e) { /* fine */ } };
+  let at = 0, started = getStart();
+  if (started && Date.now() - started > 30 * 60 * 1000) { started = 0; setStart(0); } // stale from an earlier run
 
   function show(n, push) {
     at = Math.max(0, Math.min(scenes.length - 1, n));
@@ -22,7 +27,7 @@
       const vt = document.startViewTransition(go);
       [vt.ready, vt.finished, vt.updateCallbackDone].forEach((p) => p && p.catch(() => {})); // a page change mid-fade is fine
     } else go();
-    if (!started && at > 0) started = Date.now();
+    if (!started && at > 0) { started = Date.now(); setStart(started); }
     history.replaceState(null, '', '#' + scenes[at].id);
   }
 
@@ -38,7 +43,7 @@
     if (e.key === 'Home') show(0, true);
     if (e.key === 'End') show(scenes.length - 1, true);
     if (e.key === 'f' || e.key === 'F') $('full').click();
-    if (e.key === 't' || e.key === 'T') started = Date.now();
+    if (e.key === 't' || e.key === 'T') { started = 0; setStart(0); } // back to 0:00, starts again on the next move
   });
   // Click the stage itself (not a link or button) to move forward
   $('stage').addEventListener('click', (e) => { if (!e.target.closest('a, button')) show(at + 1, true); });

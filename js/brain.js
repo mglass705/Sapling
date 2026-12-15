@@ -15,6 +15,8 @@
 
   let graph, canvas, ctx, cam, sample = false;
   let W = 0, H = 0, dpr = 1, running = false, last = 0, t0 = 0, grow = false;
+  const IDLE = 2000; // spin resumes 2 seconds after you stop moving the map
+  let helpOpen = (() => { try { return localStorage.getItem('sapling.mapHelp') !== 'closed'; } catch (e) { return true; } })();
   let spin = !SW.reduce, showNames = false, sel = null, hover = null, idleAt = 0, savedAt = 0;
   const hidden = new Set();
 
@@ -100,7 +102,7 @@
     if (sel) { cam.tx = sel.x; cam.ty = sel.y; cam.tz = sel.z; cam.td = Math.max(cam.base * 0.45, Math.min(cam.td, cam.base * 0.75)); }
     else { cam.tx = cam.ty = cam.tz = 0; cam.td = cam.base; }
     card();
-    idleAt = performance.now() + 6000;
+    idleAt = performance.now() + IDLE;
   }
 
   // ---------- Dragging, pinching, scrolling ----------
@@ -128,7 +130,7 @@
     cam.yaw += dx * 0.006;
     cam.pitch = Math.max(-1.35, Math.min(1.35, cam.pitch + dy * 0.006));
     drag.x = e.clientX; drag.y = e.clientY;
-    idleAt = performance.now() + 4000;
+    idleAt = performance.now() + IDLE;
   }
   function onUp(e) {
     pointers.delete(e.pointerId);
@@ -152,8 +154,11 @@
   function card() {
     const box = $('brain-card');
     box.classList.toggle('empty', !sel);
+    box.hidden = !sel && !helpOpen;
+    $('brain-help').setAttribute('aria-pressed', String(!sel && helpOpen));
+    const x = `<button type="button" class="brain-x" id="brain-x" aria-label="${sel ? 'Close' : 'Hide these tips'}" title="${sel ? 'Close' : 'Hide these tips'}">&times;</button>`;
     if (!sel) {
-      box.innerHTML = `<p class="brain-kicker">${sample ? 'Demo: made-up people' : 'Your recruiting, as one web'}</p>
+      box.innerHTML = x + `<p class="brain-kicker">${sample ? 'Demo: made-up people' : 'Your recruiting, as one web'}</p>
         <h3>Click anything</h3>
         <p>Drag to spin, scroll or pinch to zoom. Each dot is something in your Sapling, and each line is a real connection: who introduced you, where people work, where they are, and what you've done.</p>
         ${sample ? '<p><a href="app.html">Build your own profile</a> or <a href="contacts.html#add">add a contact</a> and this becomes your web.</p>' : ''}`;
@@ -196,7 +201,7 @@
       rows.push(['People', String(count('person'))], ['Firms', String(count('firm'))], ['Cities', String(count('city'))]);
     }
     const nb = n.nb.slice().sort((a, b) => b.deg - a.deg);
-    box.innerHTML = `${head}
+    box.innerHTML = x + `${head}
       ${rows.length ? `<dl>${rows.map(([k, v]) => `<div>${k ? `<dt>${esc(k)}</dt>` : ''}<dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
       ${links ? `<p class="brain-links">${links}</p>` : ''}
       ${nb.length ? `<p class="brain-kicker">Connected to ${nb.length}</p><div class="brain-chips">${nb.slice(0, 18).map(chip).join('')}${nb.length > 18 ? `<span class="muted">and ${nb.length - 18} more</span>` : ''}</div>` : ''}
@@ -233,10 +238,10 @@
     canvas.addEventListener('pointerup', onUp);
     canvas.addEventListener('pointercancel', onUp);
     canvas.addEventListener('pointerleave', () => { if (!drag) hover = null; });
-    canvas.addEventListener('wheel', (e) => { e.preventDefault(); cam.td = clampDist(cam.td * Math.exp(e.deltaY * 0.0012)); idleAt = performance.now() + 3000; }, { passive: false });
+    canvas.addEventListener('wheel', (e) => { e.preventDefault(); cam.td = clampDist(cam.td * Math.exp(e.deltaY * 0.0012)); idleAt = performance.now() + IDLE; }, { passive: false });
     canvas.addEventListener('keydown', (e) => {
       const moves = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] };
-      if (moves[e.key]) { e.preventDefault(); cam.yaw += moves[e.key][0]; cam.pitch = Math.max(-1.35, Math.min(1.35, cam.pitch + moves[e.key][1])); idleAt = performance.now() + 4000; }
+      if (moves[e.key]) { e.preventDefault(); cam.yaw += moves[e.key][0]; cam.pitch = Math.max(-1.35, Math.min(1.35, cam.pitch + moves[e.key][1])); idleAt = performance.now() + IDLE; }
       if (e.key === '+' || e.key === '=') cam.td = clampDist(cam.td * 0.85);
       if (e.key === '-') cam.td = clampDist(cam.td / 0.85);
       if (e.key === 'Escape') select(null);
@@ -245,6 +250,10 @@
       const b = e.target.closest('[data-node]');
       if (b) select(graph.byId.get(b.dataset.node));
       if (e.target.id === 'brain-clear') select(null);
+      if (e.target.closest && e.target.closest('#brain-x')) {
+        if (sel) select(null);
+        else { helpOpen = false; try { localStorage.setItem('sapling.mapHelp', 'closed'); } catch (err) { /* fine */ } card(); }
+      }
     });
     $('brain-types').addEventListener('change', (e) => {
       const t = e.target.dataset.type;
@@ -261,6 +270,12 @@
     });
     $('brain-zoom-in').addEventListener('click', () => { cam.td = clampDist(cam.td * 0.8); });
     $('brain-zoom-out').addEventListener('click', () => { cam.td = clampDist(cam.td / 0.8); });
+    $('brain-help').addEventListener('click', () => {
+      if (sel) select(null);
+      helpOpen = !helpOpen;
+      try { localStorage.setItem('sapling.mapHelp', helpOpen ? 'open' : 'closed'); } catch (e) { /* fine */ }
+      card();
+    });
     $('brain-reset').addEventListener('click', () => { hidden.clear(); legend(); cam.pitch = -0.25; select(null); });
     $('brain-spin').addEventListener('click', (e) => { spin = !spin; e.currentTarget.setAttribute('aria-pressed', String(spin)); idleAt = 0; });
     $('brain-names-btn').addEventListener('click', (e) => { showNames = !showNames; e.currentTarget.setAttribute('aria-pressed', String(showNames)); });

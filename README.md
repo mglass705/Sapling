@@ -101,6 +101,7 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 **Final touches (Dec 14):**
 - [built] The rising green trend line from my old PowerPoint title slide is back as the intro: it draws across the home page, the logo grows its leaves, and "Sapling" wipes in. It replays on every refresh, every click on Home or the logo, and every Back to the home page, and also on the presentation's first slide.
 - [fixed] The presentation timer keeps running while I demo the live site, and the first slide now fits on laptop screens (my name was being cut off at the top on 1280x800 and 1366x768).
+- [changed] Network map: the spin starts again 2 seconds after you stop dragging or zooming (it used to wait 4 to 6). The tips box has an X to close it (it stays closed), and a ? button brings it back. In demo mode the map's panels no longer slide under the header.
 
 ## Who made what
 **I decided:**

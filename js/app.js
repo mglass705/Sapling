@@ -424,10 +424,25 @@
     loadHeadlines(topics.find((t) => t.label === topic));
   }
 
+  // Greeting changes with the time of day, picked once per visit so it doesn't flicker on redraws
+  let hi = null;
+  function greeting(name) {
+    if (!hi) {
+      const h = new Date().getHours();
+      const sets = h >= 5 && h < 12 ? ['Good morning, {n}', 'Morning, {n}', 'Hi, {n}', 'Welcome back, {n}']
+        : h >= 12 && h < 17 ? ['Good afternoon, {n}', 'Hello, {n}', 'Hi, {n}', 'Welcome back, {n}']
+        : h >= 17 && h < 22 ? ['Good evening, {n}', 'Evening, {n}', 'Hello, {n}', 'Welcome back, {n}']
+        : ['Up late, {n}?', 'Still at it, {n}', 'Hello, {n}', 'Welcome back, {n}'];
+      hi = sets[Math.floor(Math.random() * sets.length)];
+      if (Sapling.isFresh() && !(data.contacts || []).length) hi = 'Welcome, {n}';
+    }
+    return hi.replace('{n}', name);
+  }
+
   function renderLobby() {
     const p = data.profile;
     const first = p.name.split(/\s+/)[0] || p.name;
-    $('hello').textContent = `Hi, ${first}`;
+    $('hello').textContent = greeting(first);
     // Old versions saved the demo over a student's own data. If that happened here, say how to get it back.
     const overwritten = data.sample && !Sapling.isDemo();
     $('sample-note').hidden = !overwritten;
@@ -494,6 +509,7 @@
     if (data.profile) migrate(data.profile);
     $('setup').hidden = view !== 'setup';
     $('lobby').hidden = view !== 'lobby';
+    $('choose').hidden = view !== 'choose';
     if (view === 'lobby') renderLobby();
     window.scrollTo(0, 0);
   }
@@ -584,8 +600,20 @@
       if (Sapling.restorePrevious()) location.reload();
     });
     window.addEventListener('sapling:changed', () => { data = Sapling.load(); if (data.profile) renderLobby(); });
-    // "Start your own" always means your own data, never the demo
-    if (/[?&]start\b/.test(location.search) && Sapling.isDemo()) { Sapling.exitDemo(); location.replace('app.html'); return; }
+    // "Start your own": leave the demo or a fresh profile first, then if this browser already
+    // has someone's Sapling, ask whether to open it or start a fresh one for someone else
+    $('choose-mine').addEventListener('click', () => show('lobby'));
+    $('choose-fresh').addEventListener('click', () => { if (Sapling.enterFresh()) location.replace('app.html'); });
+    if (/[?&]start\b/.test(location.search)) {
+      if (Sapling.isDemo() || Sapling.isFresh()) { Sapling.exitDemo(); location.replace('app.html?start'); return; }
+      history.replaceState(null, '', 'app.html');
+      const owner = Sapling.ownerName();
+      if (owner && data.profile) {
+        $('choose-sub').textContent = `It belongs to ${owner}. Open it, or start a fresh profile to show someone how Sapling works (or to make their own).`;
+        $('choose-mine').textContent = `Open ${owner}'s`;
+        show('choose'); return;
+      }
+    }
     const hash = location.hash;
     if (hash === '#demo') { history.replaceState(null, '', 'app.html'); if (Sapling.isDemo()) { show('lobby'); return; } loadSample(); return; }
     if (hash === '#profile' && data.profile) { history.replaceState(null, '', 'app.html'); $('edit-profile').click(); return; }

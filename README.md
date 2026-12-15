@@ -102,6 +102,9 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 - [built] The rising green trend line from my old PowerPoint title slide is back as the intro: it draws across the home page, the logo grows its leaves, and "Sapling" wipes in. It replays on every refresh, every click on Home or the logo, and every Back to the home page, and also on the presentation's first slide.
 - [fixed] The presentation timer keeps running while I demo the live site, and the first slide now fits on laptop screens (my name was being cut off at the top on 1280x800 and 1366x768).
 - [changed] Network map: the spin starts again 2 seconds after you stop dragging or zooming (it used to wait 4 to 6). The tips box has an X to close it (it stays closed), and a ? button brings it back. In demo mode the map's panels no longer slide under the header.
+- [fixed] From Simon's test on my laptop: "Start your own" kept opening my profile. Now, if the browser already has someone's Sapling, it asks whether to open it or start a fresh profile, which is kept separate in that tab (same idea as the demo).
+- [changed] The Lobby greeting changes with the time of day (Good morning, Good afternoon, Good evening, Up late?) and mixes in Hi, Hello and Welcome back.
+- [added] Simon's test (Bone meal with his Baird contacts in Milwaukee and Seattle) is on the home page under "Did it work?".
 
 ## Who made what
 **I decided:**

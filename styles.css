@@ -618,3 +618,6 @@ body.full.in-demo .site-head { top: 52px; }
 @keyframes leafPop { from { transform: scale(0); opacity: 0; } }
 @keyframes titleWipe { from { clip-path: inset(-10% 100% -20% 0); opacity: .3; } to { clip-path: inset(-10% -5% -20% 0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .intro *, .intro .rl-path { animation: none !important; } }
+
+.choose { max-width: 680px; margin: 48px auto; }
+.choose .row { margin: 18px 0 8px; }

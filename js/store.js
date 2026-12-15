@@ -6,18 +6,29 @@
 const Sapling = (() => {
   // Your own data and the demo live in separate places, so trying the demo can never touch yours.
   // Demo mode lasts for this browser tab only; closing the tab or pressing "Exit demo" ends it.
-  const REAL = 'sapling.v1', DEMO = 'sapling.demo', PREV = 'sapling.v1.before-load';
-  const isDemo = () => { try { return sessionStorage.getItem('sapling.mode') === 'demo'; } catch (e) { return false; } };
-  const KEY = isDemo() ? DEMO : REAL;
+  // A "fresh" profile (for showing someone else how to set up Sapling) also gets its own place, so it never touches yours.
+  const REAL = 'sapling.v1', DEMO = 'sapling.demo', FRESH = 'sapling.fresh', PREV = 'sapling.v1.before-load';
+  const mode = () => { try { return sessionStorage.getItem('sapling.mode') || ''; } catch (e) { return ''; } };
+  const isDemo = () => mode() === 'demo';
+  const isFresh = () => mode() === 'fresh';
+  const KEY = isDemo() ? DEMO : isFresh() ? FRESH : REAL;
   const empty = () => ({ profile: null, contacts: [], applications: [], library: [], updated: null });
 
   function enterDemo(sample) {
     try { sessionStorage.setItem('sapling.mode', 'demo'); localStorage.setItem(DEMO, JSON.stringify(Object.assign(empty(), sample, { sample: true, updated: new Date().toISOString() }))); } catch (e) { return false; }
     return true;
   }
+  function enterFresh() {
+    try { sessionStorage.setItem('sapling.mode', 'fresh'); localStorage.removeItem(FRESH); } catch (e) { return false; }
+    return true;
+  }
+  // The first name on this browser's own Sapling, if it has one (used to ask "open yours, or start fresh?")
+  function ownerName() {
+    try { const r = JSON.parse(localStorage.getItem(REAL) || 'null'); return r && r.profile && !r.sample ? String(r.profile.name || '').split(/\s+/)[0] : ''; } catch (e) { return ''; }
+  }
   function exitDemo() { try { sessionStorage.removeItem('sapling.mode'); } catch (e) { /* fine */ } }
   // One step back: the data that was here before a backup was loaded over it
-  function hasPrevious() { try { return !isDemo() && !!localStorage.getItem(PREV); } catch (e) { return false; } }
+  function hasPrevious() { try { return KEY === REAL && !!localStorage.getItem(PREV); } catch (e) { return false; } }
   function restorePrevious() {
     try { const old = localStorage.getItem(PREV); if (!old) return false; localStorage.setItem(PREV, localStorage.getItem(REAL) || ''); localStorage.setItem(REAL, old); return true; } catch (e) { return false; }
   }
@@ -157,14 +168,16 @@ const Sapling = (() => {
 
   // A strip across every page while you're in the demo
   document.addEventListener('DOMContentLoaded', () => {
-    if (!isDemo()) return;
+    if (!isDemo() && !isFresh()) return;
     const bar = document.createElement('div');
     bar.className = 'demo-bar';
-    bar.innerHTML = '<span><strong>Demo:</strong> made-up people. Your own Sapling is saved separately and untouched.</span> <button type="button">Exit demo</button>';
+    bar.innerHTML = isDemo()
+      ? '<span><strong>Demo:</strong> made-up people. Your own Sapling is saved separately and untouched.</span> <button type="button">Exit demo</button>'
+      : '<span><strong>Fresh profile:</strong> kept separate in this tab, so your own Sapling is untouched. Download a backup from the Lobby to keep this one.</span> <button type="button">Back to mine</button>';
     bar.querySelector('button').addEventListener('click', () => { exitDemo(); location.href = 'app.html'; });
     document.body.prepend(bar);
     document.body.classList.add('in-demo');
   });
 
-  return { load, save, exportFile, importFile, esc, empty, putFile, getFile, delFile, noEnterSubmit, metro, isDemo, enterDemo, exitDemo, hasPrevious, restorePrevious };
+  return { load, save, exportFile, importFile, esc, empty, putFile, getFile, delFile, noEnterSubmit, metro, isDemo, isFresh, enterDemo, enterFresh, ownerName, exitDemo, hasPrevious, restorePrevious };
 })();

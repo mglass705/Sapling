@@ -98,6 +98,10 @@ Matthew's ideas, captured as he talks them through. Claude builds from this list
 **Presentation (Dec 12):**
 - [built] The presentation is a page of the site, showcase.html, laid out like Dr. Correia's sample: a home slide with my name and my three problem lines (copied in from the home page, so they're only written once), a Solution card that opens the live Sapling, and Takeaways. Every page of Sapling shows a "Back to presentation" button when opened from it. Arrow keys move between parts, F goes full screen, and a timer keeps me near two minutes.
 
+**Final touches (Dec 14):**
+- [built] The rising green trend line from my old PowerPoint title slide is back as the intro: it draws across the home page, the logo grows its leaves, and "Sapling" wipes in. It replays on every refresh, every click on Home or the logo, and every Back to the home page, and also on the presentation's first slide.
+- [fixed] The presentation timer keeps running while I demo the live site, and the first slide now fits on laptop screens (my name was being cut off at the top on 1280x800 and 1366x768).
+
 ## Who made what
 **I decided:**
 - The problem, and the name Sapling.

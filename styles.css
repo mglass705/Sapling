@@ -511,7 +511,7 @@ body.show { overflow: hidden; height: 100vh; height: 100dvh; display: grid; grid
 .show-stage::before, .show-stage::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; filter: blur(90px); pointer-events: none; }
 .show-stage::before { width: 560px; height: 420px; left: 12%; top: 18%; background: var(--aurora-1); animation: drift 16s ease-in-out infinite alternate; }
 .show-stage::after { width: 480px; height: 380px; right: 10%; bottom: 8%; background: var(--aurora-2); animation: drift 20s ease-in-out infinite alternate-reverse; }
-.scene { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px clamp(20px, 6vw, 90px); animation: none; }
+.scene { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: safe center; overflow-y: auto; text-align: center; padding: 20px clamp(20px, 6vw, 90px); animation: none; }
 .scene.on { display: flex; animation: sceneIn .5s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes sceneIn { from { opacity: 0; transform: translateY(16px) scale(.985); } }
 .scene .kicker { font-size: 14px; margin-bottom: 14px; }
@@ -519,9 +519,9 @@ body.show { overflow: hidden; height: 100vh; height: 100dvh; display: grid; grid
 .show-sub { font-size: clamp(18px, 2.4vw, 26px); color: var(--muted); max-width: 32em; margin: 12px 0 0; }
 .show-by { margin: 18px 0 0; font: 600 15px/1.4 var(--mono); color: var(--faint); letter-spacing: .04em; }
 .show-h { font-size: clamp(30px, 4.4vw, 52px); line-height: 1.1; letter-spacing: -0.02em; max-width: 20em; margin: 0 0 30px; }
-.show-lines { display: grid; gap: 26px; max-width: 980px; text-align: left; margin: 0; }
+.show-lines { display: grid; gap: clamp(12px, 2.4vh, 26px); max-width: 980px; text-align: left; margin: 0; }
 .show-lines dt { font: 700 13px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent-text); }
-.show-lines dd { margin: 6px 0 0; font-size: clamp(20px, 2.5vw, 30px); line-height: 1.35; color: var(--ink-strong); font-weight: 600; }
+.show-lines dd { margin: 6px 0 0; font-size: clamp(16px, min(2.5vw, 2.85vh), 30px); line-height: 1.35; color: var(--ink-strong); font-weight: 600; }
 .show-lines .placeholder, .show-worked .placeholder { color: var(--faint); font-weight: 400; font-size: clamp(16px, 1.8vw, 20px); }
 .show-pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; max-width: 1100px; width: 100%; text-align: left; }
 .show-pillars > div { display: grid; gap: 8px; align-content: start; padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); box-shadow: var(--shadow); }
@@ -551,7 +551,7 @@ body.show { overflow: hidden; height: 100vh; height: 100dvh; display: grid; grid
 }
 @media (prefers-reduced-motion: reduce) { .scene.on, .show-stage::before, .show-stage::after { animation: none !important; } }
 
-.show-home { display: grid; gap: 28px; max-width: 1080px; width: 100%; text-align: left; }
+.show-home { display: grid; gap: clamp(14px, 2.6vh, 28px); max-width: 1080px; width: 100%; text-align: left; }
 .show-title { display: flex; align-items: center; gap: 16px; }
 .show-title .hero-logo { width: 64px; height: 64px; margin: 0; }
 .show-name { margin: 0; font-size: clamp(34px, 5vw, 56px); font-weight: 800; letter-spacing: -0.03em; color: var(--ink-strong); line-height: 1.05; }
@@ -575,3 +575,41 @@ body.full .back-to-show { bottom: 70px; }
 body.in-demo .site-head { top: 48px; }
 body.full.in-demo .demo-bar { position: fixed; left: 0; right: 0; }
 body.full.in-demo .site-head { top: 52px; }
+
+/* ---------- Intro: rising green line + growing logo (home hero and the presentation's first slide) ---------- */
+.rise-line { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.scene .rise-line { z-index: 0; }
+.scene .rl-path { opacity: .35; }
+.scene.intro > :not(.rise-line) { position: relative; z-index: 1; }
+.rl-path { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; opacity: .55; stroke-dasharray: 1; stroke-dashoffset: 0; filter: drop-shadow(0 0 8px var(--glow)); }
+.rl-fill { fill: url(#rlGrad); }
+.logo-anim path { transform-box: fill-box; }
+.lg-base { fill: none; stroke: var(--accent-line); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; }
+.lg-stem { fill: none; stroke: #4ade80; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.lg-leaf1 { fill: #86efac; transform-origin: 100% 100%; }
+.lg-leaf2 { fill: #22c55e; transform-origin: 0% 100%; }
+:root[data-theme="light"] .lg-stem { stroke: #2e9e5b; }
+:root[data-theme="light"] .lg-leaf1 { fill: #4cc47c; }
+:root[data-theme="light"] .lg-leaf2 { fill: #1f8a4c; }
+.intro .rl-path  { animation: rlDraw 1.9s cubic-bezier(.45, .05, .25, 1) .15s both; }
+.intro .rl-fill  { animation: rlFade 1s ease-out 1.6s both; }
+.intro .lg-base  { animation: rlDraw .5s ease-out .1s both; }
+.intro .lg-stem  { animation: rlDraw .9s cubic-bezier(.5, 0, .3, 1) .3s both; }
+.intro .lg-leaf1 { animation: leafPop .55s cubic-bezier(.3, 1.6, .5, 1) .95s both; }
+.intro .lg-leaf2 { animation: leafPop .55s cubic-bezier(.3, 1.6, .5, 1) 1.15s both; }
+.intro .hero-title { animation: titleWipe 1s cubic-bezier(.6, 0, .2, 1) .55s both; }
+.hero.intro .hero-sub, .hero.intro .hero-cta, .hero.intro .hero-note { animation: fadeUp .6s ease-out both; }
+.hero.intro .hero-sub { animation-delay: 1.2s; }
+.hero.intro .hero-cta { animation-delay: 1.4s; }
+.hero.intro .hero-note { animation-delay: 1.6s; }
+.scene.intro .show-name, .scene.intro .show-by { animation: titleWipe .9s cubic-bezier(.6, 0, .2, 1) .5s both; }
+.scene.intro .show-by { animation-delay: .7s; }
+.scene.intro .show-lines, .scene.intro .show-cards { animation: fadeUp .6s ease-out both; }
+.scene.intro .show-lines { animation-delay: 1.1s; }
+.scene.intro .show-cards { animation-delay: 1.4s; }
+.intro-off, .intro-off * { animation: none !important; }
+@keyframes rlDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes rlFade { from { opacity: 0; } }
+@keyframes leafPop { from { transform: scale(0); opacity: 0; } }
+@keyframes titleWipe { from { clip-path: inset(-10% 100% -20% 0); opacity: .3; } to { clip-path: inset(-10% -5% -20% 0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .intro *, .intro .rl-path { animation: none !important; } }

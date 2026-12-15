@@ -33,10 +33,20 @@
 
   <main class="show-stage" id="stage">
     <!-- Home: same order as Dr. Correia's sample. The three problem lines are copied in from the home page (Matthew's words). -->
-    <section class="scene" id="home" aria-label="Home">
+    <section class="scene intro" id="home" aria-label="Home">
+      <svg class="rise-line" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+        <defs><linearGradient id="rlGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.16"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient></defs>
+        <path class="rl-fill" d="M180 500 L300 462 L400 484 L520 424 L630 444 L760 362 L870 382 L1000 252 L1100 274 L1200 120 L1200 500 Z"/>
+        <path class="rl-path" pathLength="1" d="M180 500 L300 462 L400 484 L520 424 L630 444 L760 362 L870 382 L1000 252 L1100 274 L1200 120"/>
+      </svg>
       <div class="show-home">
         <div class="show-title">
-          <img class="hero-logo" src="img/logo.svg" alt="" width="64" height="64">
+          <svg class="hero-logo logo-anim" viewBox="0 0 120 120" width="64" height="64" aria-hidden="true" focusable="false">
+        <path class="lg-base" pathLength="1" d="M14 104 L106 104"/>
+        <path class="lg-stem" pathLength="1" d="M20 100 L44 78 L60 86 L80 54 L94 36"/>
+        <path class="lg-leaf1" d="M80 54 C66 44 60 30 60 16 C75 22 84 37 80 54 Z"/>
+        <path class="lg-leaf2" d="M94 36 C96 18 104 8 116 6 C115 24 107 34 94 36 Z"/>
+      </svg>
           <div><p class="show-name">Matthew Glass</p><p class="show-by">BMIS 235 · Final Project · Sapling</p></div>
         </div>
         <dl class="show-lines" id="problem"><div><dt>Loading...</dt></div></dl>

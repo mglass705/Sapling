@@ -38,8 +38,19 @@
 
   <main class="wrap">
 
-    <section class="hero" aria-label="Welcome to Sapling">
-      <img class="hero-logo" src="img/logo.svg" alt="" width="88" height="88">
+    <section class="hero intro" aria-label="Welcome to Sapling">
+      <!-- Intro: the rising green line from the old PowerPoint title slide. Replays on every visit, refresh, or Back. -->
+      <svg class="rise-line" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+        <defs><linearGradient id="rlGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.16"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient></defs>
+        <path class="rl-fill" d="M180 500 L300 462 L400 484 L520 424 L630 444 L760 362 L870 382 L1000 252 L1100 274 L1200 120 L1200 500 Z"/>
+        <path class="rl-path" pathLength="1" d="M180 500 L300 462 L400 484 L520 424 L630 444 L760 362 L870 382 L1000 252 L1100 274 L1200 120"/>
+      </svg>
+      <svg class="hero-logo logo-anim" viewBox="0 0 120 120" width="88" height="88" aria-hidden="true" focusable="false">
+        <path class="lg-base" pathLength="1" d="M14 104 L106 104"/>
+        <path class="lg-stem" pathLength="1" d="M20 100 L44 78 L60 86 L80 54 L94 36"/>
+        <path class="lg-leaf1" d="M80 54 C66 44 60 30 60 16 C75 22 84 37 80 54 Z"/>
+        <path class="lg-leaf2" d="M94 36 C96 18 104 8 116 6 C115 24 107 34 94 36 Z"/>
+      </svg>
       <p class="hero-title">Sapling</p>
       <p class="hero-sub">A home base for finance students recruiting for internships.</p>
       <div class="row hero-cta">
@@ -120,5 +131,14 @@
   <footer class="site-foot">
     <div class="wrap">Built by Matthew Glass · BMIS 235 Final Project · <a href="showcase.html">Showcase</a> · <a href="test.html">Test Sapling</a></div>
   </footer>
+  <script id="intro-replay">
+    // Back/Forward can restore this page from memory without reloading it; replay the intro then too
+    addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      const h = document.querySelector('.hero.intro');
+      if (!h) return;
+      h.classList.add('intro-off'); void h.offsetWidth; h.classList.remove('intro-off');
+    });
+  </script>
 </body>
 </html>
